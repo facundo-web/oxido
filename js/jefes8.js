@@ -97,7 +97,7 @@ function J8_updTop(b){
     if(b.t===100){M8_thump(0.6);J8_sfx('m8piedra');}
     if(b.t>=140)bossDone(b);
     return;}
-  if(ph2&&!b.rage){b.rage=true;setBanner('¡EL TOPADOR SE ENFURECE!',80);J8_sfx('m8resopla');shake=Math.max(shake,4);}
+  if(ph2&&!b.rage){b.rage=true;setBanner(TX.jefes.topador.enfurece,80);J8_sfx('m8resopla');shake=Math.max(shake,4);}
   if(ph2&&T%10===0)parts.push({k:'smoke',col:'230,225,210',x:b.face>0?b.x+b.w:b.x,y:b.y+8,vx:b.face*0.4,vy:-0.3,life:22,maxl:22,size:1.6});
   switch(b.mode){
   case 'walk':{
@@ -210,7 +210,7 @@ function J8_updPisa(b){
   g.t++;g.eyeRed=Math.max(0,g.eyeRed-0.05);g.steam=Math.max(0,g.steam-0.04);
   const sync=()=>{b.x=g.x-44;b.y=GROUND-82+g.sink;};
   if(b.state==='enter'){
-    if(b.t===1){setBanner('¡LA TIERRA TIEMBLA!',110);playMusic(typeof SONGS!=='undefined'&&SONGS.trueno?'trueno':'boss');}
+    if(b.t===1){setBanner(TX.jefes.pisatrueno.tiembla,110);playMusic(typeof SONGS!=='undefined'&&SONGS.trueno?'trueno':'boss');}
     for(const [f,k] of [[1,0.25],[50,0.4],[95,0.55],[135,0.72]])if(b.t===f)M8_thump(k);
     if(b.t>=165){M8_gigWalk(g,1.15,1);if(g.x<=b.casa){g.x=b.casa;b.state='intro';b.t=0;b.hp=0;}}
     sync();return;}
@@ -221,7 +221,7 @@ function J8_updPisa(b){
     if(b.t>=dur){b.hp=b.max;b.state='fight';b.mt=0;b.cd=50;b.mode='idle';}
     sync();return;}
   if(b.state==='dying'){
-    if(b.t===1){setBanner('¡CAYÓ EL GIGANTE!',110);J8_sfx('m8rugido');}
+    if(b.t===1){setBanner(TX.jefes.pisatrueno.cayo,110);J8_sfx('m8rugido');}
     g.jaw=Math.max(0,g.jaw-0.02);g.head=Math.min(1,g.head+0.01);g.bite=Math.max(0,g.bite-0.1);g.lift=0;
     if(b.t>90){g.tilt=Math.min(0.22,g.tilt+0.004);g.sink=Math.min(18,g.sink+0.25);}
     if(b.t%6===0)explodeFx(g.x+rand(-36,30),GROUND-rand(20,74)+g.sink,rand(7,13));
@@ -231,7 +231,7 @@ function J8_updPisa(b){
     if(b.t>=190)bossDone(b);
     sync();return;}
   if(b.state==='placas'){
-    if(b.t===1){setBanner('¡SE LE CAEN LAS PLACAS!',120);J8_sfx('m8rugido');eproj.length=0;g.bite=0;g.lift=0;shake=Math.max(shake,6);}
+    if(b.t===1){setBanner(TX.jefes.pisatrueno.placas,120);J8_sfx('m8rugido');eproj.length=0;g.bite=0;g.lift=0;shake=Math.max(shake,6);}
     g.jaw=b.t<50?Math.min(1,g.jaw+0.08):g.jaw*0.85;g.head=b.t<50?Math.max(-0.4,g.head-0.04):g.head*0.9;
     if(b.t%10===0&&b.t<60){J8_sfx('m8placa');for(let i=0;i<4;i++)parts.push({k:'p',x:g.x+rand(-30,24),y:GROUND-rand(58,72),vx:rand(-2.4,2.4),vy:rand(-3.6,-1.4),g:0.16,life:rand(40,60),maxl:60,size:rand(2,3),col:pick(['#9c4a22','#d8742a','#5a2814'])});}
     if(b.t===40){g.plates=0;const pc=J8_pc();for(let i=0;i<3;i++)J8_roca(clamp(pc.x+(i-1)*44+rand(-6,6),A+12,A+W-120),i*10,true);}
@@ -324,4 +324,4 @@ function J8_drawPisa(b){
 }
 
 // ===== registro en BOSSES (sin índice fijo: el de esta misión) =====
-{const idx=LEVELS.push(M8_LVL)-1;BOSSES[idx]={mini:{name:'TOPADOR',make:J8_mkTopador},villain:{name:'PISATRUENO',make:J8_mkPisa,g:'T',col:'#d8742a'}};}
+{const idx=LEVELS.push(M8_LVL)-1;BOSSES[idx]={mini:{name:TX.jefes.topador.nombre,make:J8_mkTopador},villain:{name:TX.jefes.pisatrueno.nombre,make:J8_mkPisa,g:'T',col:'#d8742a'}};}

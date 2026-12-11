@@ -19,7 +19,8 @@ function HIS_globo(clave,op){
   if(typeof vuelta==='number'&&vuelta>1&&clave!=='g1'&&clave!=='g3')return false;
   const m=HIS_mision();if(!m||!m[clave])return false;
   HIS.dichos.add(clave);
-  players.filter(p=>!p.dead).forEach((p,i)=>{const s=HIS_frase(m,clave,p);if(s)HIS.fila.push({p,s,t:T+i*HIS_DE_A_DOS,t0:T+i*HIS_DE_A_DOS,pelea:!!op.pelea});});
+  const ps=players.filter(p=>!p.dead);if(op.primero)ps.sort((a,b)=>(HIS_nombre(b)===op.primero)-(HIS_nombre(a)===op.primero)); // op.primero: ese personaje habla primero (M9: LAUTI)
+  ps.forEach((p,i)=>{const s=HIS_frase(m,clave,p);if(s)HIS.fila.push({p,s,t:T+i*HIS_DE_A_DOS,t0:T+i*HIS_DE_A_DOS,pelea:!!op.pelea});});
   return true;
 }
 function HIS_dice(s,x,y,dur,grito){if(s)HIS.sueltos.push({s,x,y,t0:T,dur:dur||120,grito:!!grito});}
@@ -114,9 +115,18 @@ ON_DRAW.push(()=>{
 // El engranaje (HI_engranajeDibujar, arte-historia.js) va a la derecha del título con n = misión dientes; el último llega
 // volando desde donde cayó el villano y hace ¡CLIC!.
 const HIS_GEAR={x:262,y:44},HIS_VUELO=36,HIS_SALE=24;
+// EL FRIGORÍFICO (nivel-hielo.md): sin diente; el hueco que sigue vacío titila suave y a OLIVER (ya sentado al lado
+// del engranaje) a los ~1,5 s le sale un '?' chiquito.
+function HIS_placaHueco(t){
+  const g=HIS_GEAR,n=MIS_num(levelIdx-1);
+  if(typeof HI_dientePos==='function'&&n<10){const[tx,ty]=HI_dientePos(n),X=Math.round(g.x)-12+tx,Y=Math.round(g.y)-12+ty;
+    if(((t>>4)&1)&&!(typeof HI_red==='function'&&HI_red())){ctx.fillStyle='rgba(255,240,176,0.55)';ctx.fillRect(X-1,Y-1,3,1);ctx.fillRect(X-1,Y+1,3,1);ctx.fillRect(X-1,Y,1,1);ctx.fillRect(X+1,Y,1,1);}}
+  if(t>=90)pxTxt('?',g.x+22,g.y-6+((t>>5)&1),'#fff8e0','center'); // sobre OLIVER, que en esta placa se sienta a la derecha (oliver.js)
+}
 ON_HUD.push(()=>{
   if(state!=='play'||typeof MC==='undefined'||!MC||!MC.ganada||typeof HI_engranajeDibujar!=='function')return;
-  const n=levelIdx+1,t=MC.t,llega=HIS_SALE+HIS_VUELO;
+  const n=typeof MIS_num==='function'?MIS_num(levelIdx):levelIdx+1,t=MC.t,llega=HIS_SALE+HIS_VUELO;
+  if(!n){HI_engranajeDibujar(HIS_GEAR.x,HIS_GEAR.y,MIS_num(levelIdx-1),-1);HIS_placaHueco(t);return;} // EL FRIGORÍFICO no da diente: la placa queda como estaba
   HI_engranajeDibujar(HIS_GEAR.x,HIS_GEAR.y,t>=llega?n:n-1,t>=llega?t-llega:-1);
   if(t===llega){try{tone('square',1800,1300,0.03,0.04);}catch(e){}}
   if(t>=HIS_SALE&&t<llega&&typeof HI_dienteDibujar==='function'){
@@ -134,6 +144,11 @@ ON_STEP.push(()=>{
 });
 // caminata: el villano chico se dibuja a la derecha de donde cayó (cada misión pone el suyo en HIS_CAMINATA[i])
 const HIS_CAMINATA={};
+// EL FRIGORÍFICO: DON ESCARCHA descongelado y sin motor, goteando, estornuda cada tanto (Guion; arte de Personajes).
+// Su índice recién se sabe después de orden-misiones.js: se engancha al arrancar.
+function HIS_caminataFrigo(x,t){if(typeof FRI_escarcha!=='function')return;const c=t%150,est=c>=90&&c<136;
+  FRI_escarcha(x,GROUND,{fase:3,sinMotor:true,pose:est?'estornudo':'quieto',cuadro:est?(c>=120?1:0):(t>>4)%2,cara:-1,t});}
+ON_START.push(()=>{if(typeof MIS!=='undefined'&&MIS.frigo>=0)HIS_CAMINATA[MIS.frigo]=HIS_caminataFrigo;});
 ON_DRAW.push(()=>{const f=HIS_CAMINATA[levelIdx];if(f&&HIS_villano&&T-HIS_villano.t>=50)try{f(HIS_villano.x+24,T-HIS_villano.t-50);}catch(e){}});
 
 // ================== M2: LA BARCAZA (codigo-m2.md D) ==================
@@ -297,6 +312,185 @@ ON_STEP.push(()=>{
   if(t===420&&typeof gato!=='undefined'&&gato)try{tone('triangle',1300,900,0.18,0.02);}catch(e){}
   if(t>=480){M.on=false;M.hecho=true;}
 });
+
+// ================== M6: LA LISTA (codigo-m6.md D) ==================
+// Al acercarse a la pantalla gigante (x ≈ 1750, sin arena ni jefe, esperando los avisos de arriba): la pantalla muestra la
+// LISTA DE VENTAS (10 dientes con la carita de su comprador; H2_lista de arte-historia2.js), a los 5 primeros se les
+// estampa una cruz con un clic, g1 a los 3 s, a los 5 s una falla y la cara de PLACA MADRE enojada 1 s, y a los 7 s se apaga.
+// Si seguís de largo (la pantalla sale de cuadro), se apaga con la falla en ese momento; el globo sale igual, una vez.
+const HIS_M6={on:false,hecho:false,t:0,x:1830,y:69};
+ON_START.push(()=>{HIS_M6.on=false;HIS_M6.hecho=false;HIS_M6.t=0;});
+ON_STEP.push(()=>{
+  if(levelIdx!==5||state!=='play')return;const M=HIS_M6;
+  if(!M.on&&!M.hecho&&P&&P.x>=1750&&P.x<2160&&!lock&&!(bossRef&&!bossRef.gone)&&!(banner&&banner.t>0)){M.on=true;M.t=0;}
+  if(!M.on)return;M.t++;const t=M.t;
+  if(t>=60&&t<=150&&(t-60)%18===0)try{tone('square',1500,1100,0.03,0.035);}catch(e){} // clic de cada cruz
+  if(t===180)HIS_globo('g1');
+  if(t===300||t===420)try{noise(0.12,0.05,2400);}catch(e){}
+  const afuera=M.x+44<camX-10||M.x>camX+VW+10;
+  if(afuera&&t<420){M.t=Math.max(t,420);if(t<180)HIS_globo('g1');}
+  if(M.t>=440){M.on=false;M.hecho=true;}
+});
+if(typeof M6_pantalla==='function'){const p0=M6_pantalla;M6_pantalla=function(pl){p0.apply(this,arguments);
+  const M=HIS_M6;if(!M.on||levelIdx!==5)return;const t=M.t,x=M.x,y=M.y;
+  const cruces=t<60?0:Math.min(5,1+Math.floor((t-60)/18)),tCruz=t<60?99:(t-60)%18;
+  const falla=(t>=300&&t<316)||(t>=420);
+  try{if(t>=316&&t<380&&typeof H2_placaEnojada==='function')H2_placaEnojada(x,y,t);
+    else if(typeof H2_lista==='function')H2_lista(x,y,{cruces,tCruz});
+    else{ctx.fillStyle='#05031a';ctx.fillRect(x,y,44,20);ctx.fillStyle='#ff5ad0';for(let i=0;i<cruces;i++)ctx.fillRect(x+3+i*8,y+5,5,5);}}catch(e){}
+  if(falla){ctx.fillStyle='rgba(255,90,208,0.5)';for(let i=0;i<4;i++){const yy=y+((T*7+i*5)%20);ctx.fillRect(x+Math.round(rand(-3,3)),yy,44,1);}
+    if(t>=430){ctx.fillStyle=`rgba(5,3,26,${Math.min(1,(t-420)/20).toFixed(2)})`;ctx.fillRect(x,y,44,20);}}
+};}
+
+// ================== M6: caminata (codigo-m6.md I) ==================
+// PLACA MADRE queda hecha una calculadora de bolsillo donde cayó; el que juega pasa, se agacha y se la guarda; mientras
+// está en la mano, se ve chica en su mano un rato.
+const HIS_CALC={x:0,levantada:-1,quien:null};
+ON_START.push(()=>{HIS_CALC.levantada=-1;HIS_CALC.quien=null;});
+HIS_CAMINATA[5]=(x,t)=>{
+  const C=HIS_CALC;if(t===0){C.x=Math.round(x-10);C.levantada=-1;C.quien=null;}
+  if(C.levantada<0){
+    const p=players.find(q=>!q.dead&&!q.ride&&Math.abs(q.x+4-C.x)<10);
+    if(p&&t>20){C.levantada=t;C.quien=p;try{tone('square',990,1320,0.08,0.03);}catch(e){}}
+    else{if(typeof H2_calculadora==='function')H2_calculadora(C.x,GROUND,{modo:'piso',t});else{ctx.fillStyle='#17141f';ctx.fillRect(C.x-4,GROUND-3,9,4);ctx.fillStyle='#4a4a58';ctx.fillRect(C.x-3,GROUND-2,7,2);}
+      if(typeof gato!=='undefined'&&gato&&Math.abs(gato.x-C.x)<14&&!C.olio){C.olio=1;try{tone('triangle',700,900,0.06,0.02);}catch(e){}}} // OLIVER la huele
+    return;}
+  const d=t-C.levantada,p=C.quien;if(!p||d>150)return;
+  if(d<30)p.crouch=true; // el gesto de agacharse (0,5 s)
+  else if(typeof H2_calculadora==='function')H2_calculadora(p.x+(p.face>0?9:-1),p.y+12,{modo:'mano',t});
+};
+
+// ================== M7: SE ABRE LA BODEGA (codigo-m7.md D) ==================
+// Pasado el jefe chico, con una ventana del pasillo a la vista (x 1400–1900): alarma ámbar que late (nunca roja) y un temblor
+// chico; por la ventana más cercana se ven cajones que caen hacia el valle, cada vez más chicos (uno brilla dorado), g1 a
+// los 3 s y a los 7 s baja la persiana de chapa, que queda baja. Si seguís de largo, la persiana baja en ese momento.
+// La ventana está en la capa de la pared (escenario-m7.js: paralaje 0,5, tramo de 256, ventanas en x 22 y 150, y 40–86).
+const HIS_M7={on:false,hecho:false,t:0,k:0,wx:0,baja:0};
+ON_START.push(()=>{Object.assign(HIS_M7,{on:false,hecho:false,t:0,baja:0});});
+const HIS_M7x=()=>HIS_M7.k*256+HIS_M7.wx-camX*0.5+camX; // x del mundo de la ventana elegida (sigue a la pared)
+ON_STEP.push(()=>{
+  if(levelIdx!==6||state!=='play')return;const M=HIS_M7,red=typeof MOV_reducido==='function'&&MOV_reducido();
+  if(!M.on&&!M.hecho&&P&&P.x>=1400&&P.x<=1900&&!lock&&!(bossRef&&!bossRef.gone)&&!(banner&&banner.t>0)){
+    // la ventana más cercana al medio de la pantalla
+    let mejor=1e9;for(let k=Math.floor(camX*0.5/256)-1;k<=Math.floor(camX*0.5/256)+3;k++)for(const wx of[22,150]){const sx=k*256+wx-camX*0.5,d=Math.abs(sx+41-VW*0.55);if(sx>10&&sx<VW-92&&d<mejor){mejor=d;M.k=k;M.wx=wx;}}
+    if(mejor<1e9){M.on=true;M.t=0;M.baja=0;}}
+  if(!M.on)return;M.t++;const t=M.t;
+  if(t<120&&!red&&t%20<2)shake=Math.max(shake,1);
+  if(t%40===1&&t<420)try{tone('triangle',520,440,0.2,0.02);}catch(e){}
+  if(t===180)HIS_globo('g1');
+  const sx=HIS_M7x()-camX;if(t<420&&(sx<-90||sx>VW+8)){M.t=420;if(t<180)HIS_globo('g1');}
+  if(M.t>=420){M.baja=Math.min(3,Math.floor((M.t-420)/6));if(M.t===420)try{noise(0.3,0.05,600);}catch(e){}}
+  if(M.t>=460){M.on=false;M.hecho=true;M.baja=3;}
+});
+ON_DRAW.push(()=>{
+  if(levelIdx!==6)return;const M=HIS_M7;if(!M.on&&!(M.hecho&&M.baja>=3))return;
+  const x=Math.round(HIS_M7x()),y=40,w=82,h=46;if(x+w<camX||x>camX+VW)return;
+  if(M.on&&M.t>=120&&M.t<420){ // cajones que caen por el vidrio, cada vez más chicos; uno con oro
+    ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+    for(let i=0;i<5;i++){const tt=M.t-120-i*28;if(tt<0)continue;const k=Math.min(1,tt/90),cx=x+14+i*14+Math.sin(tt/20+i)*2,cy=y+6+k*k*(h-8);
+      const tam=k<0.35?3:k<0.7?2:1;if(typeof H2_cajon==='function')H2_cajon(cx,cy,{tam,oro:i===2&&M.t>=240});else{ctx.fillStyle='#6a4a2a';ctx.fillRect(cx,cy,tam*2,tam*2);}
+      if(i===2&&M.t>=240&&typeof LUZ_halo==='function')LUZ_halo(cx+2,cy+2,4,'#f0a830',0.45);}
+    ctx.restore();}
+  const c=M.on?M.baja:3;if(c>0){if(typeof H2_persiana==='function')H2_persiana(x,y,w,h,c);else{ctx.fillStyle='#4a4c58';ctx.fillRect(x,y,w,Math.round(h*c/3));}}
+});
+ON_HUD.push(()=>{const M=HIS_M7;if(levelIdx!==6||!M.on||M.t>=420||state!=='play')return; // alarma ámbar que late
+  const red=typeof MOV_reducido==='function'&&MOV_reducido(),k=red?0.5:0.5+0.5*Math.sin(M.t/8);ctx.fillStyle=`rgba(255,160,64,${(0.07*k).toFixed(3)})`;ctx.fillRect(0,0,W,HC);});
+
+// ================== M7: caminata (codigo-m7.md I) ==================
+// LA MARAÑA queda como un montón de cables quietos donde cayó; OLIVER juega con un cable suelto 1,5 s y alcanza a la familia.
+HIS_CAMINATA[6]=(x,t)=>{
+  if(typeof H2_marana==='function')H2_marana(x,GROUND);
+  const g=typeof gato!=='undefined'?gato:null;
+  if(g&&t<90&&typeof H2_oliverCable==='function'){g.oculto=true;H2_oliverCable(x+18,GROUND,{cuadro:(t>>3)%2,cara:-1});}
+  else if(g&&g.oculto&&!OL.gesto){g.oculto=false;g.x=x+12;}
+};
+
+// ================== M8: LA CAJA VACÍA (codigo-m8.md D) ==================
+// Al arrancar, frente al cráter: el cajón roto humea más fuerte, g1 a los 2 s, las máquinas de pastar del fondo levantan el
+// cuello y miran a la derecha (3 s) y lo bajan despacio (5 s). Sin temblores, charcos ni pájaros: eso es el aviso del gigante.
+const HIS_M8={on:false,hecho:false,t:0,up:0,cx:0};
+ON_START.push(()=>{Object.assign(HIS_M8,{on:false,hecho:false,t:0,up:0});});
+ON_STEP.push(()=>{
+  if(levelIdx!==7||state!=='play'||(typeof IN!=='undefined'&&IN.activa))return;const M=HIS_M8;
+  if(!M.on&&!M.hecho&&T>=90&&!(banner&&banner.t>0)){M.on=true;M.t=0;
+    let cr=null;try{const d=ESC_def();cr=d&&typeof ESC_extras==='function'?ESC_extras(d).find(o=>o.k==='crater'):(d&&d.extrasNivel||[]).find(o=>o.k==='crater');}catch(e){}
+    M.cx=cr?cr.x+15:P.x+50;}
+  if(!M.on)return;M.t++;const t=M.t;
+  if(t<120&&t%14===0)parts.push({k:'smoke',col:'150,150,160',x:M.cx+rand(-4,4),y:GROUND-14,vx:rand(-0.2,0.2),vy:rand(-0.9,-0.5),life:50,maxl:50,size:rand(2,3.5)});
+  if(t===120)HIS_globo('g1');
+  M.up=t<180?0:t<210?(t-180)/30:t<300?1:t<360?1-(t-300)/60:0; // levantan el cuello a los 3 s y lo bajan despacio
+  if(P.x>M.cx+VW*0.6&&t<300)M.up=0; // seguiste de largo: ya bajaron
+  if(t>=360){M.on=false;M.hecho=true;M.up=0;}
+});
+if(typeof M8_cuello==='function'){const c0=M8_cuello;M8_cuello=function(){ // los cuellos miran: suma el susto del momento al de siempre
+  if(!(levelIdx===7&&HIS_M8.up>0)||typeof M8==='undefined')return c0.apply(this,arguments);
+  const a0=M8.alert;M8.alert=Math.max(a0,HIS_M8.up);try{return c0.apply(this,arguments);}finally{M8.alert=a0;}};}
+
+// ================== M8: caminata (codigo-m8.md I) ==================
+// PISATRUENO, sin el diente, vuelve a ser una máquina de pastar y se va caminando despacio hacia la izquierda.
+HIS_CAMINATA[7]=(x,t)=>{
+  if(typeof H2_pastadora!=='function')return;const xx=x-t*0.25;
+  if(t%40===0)try{tone('sine',70,55,0.12,0.02);}catch(e){} // paso suave, sin temblor
+  H2_pastadora(xx,GROUND,{cuadro:(t>>4)%3,pala:'baja',cara:-1});
+};
+
+// ================== M9: LA MUDANZA (codigo-m9.md D) ==================
+// Al acercarse al camión de mudanzas (escenario-m9.js, extra 'mudanza'): una silla y una lámpara bajan solas por la rampa
+// y se van caminando a la derecha hasta una puerta, y entran; g1 como charla (si alguien es LAUTI, habla primero); a los 5 s
+// la puerta se cierra de golpe y las ventanas de esa fachada parpadean dos veces; a los 6 s se apaga una vela.
+const HIS_M9={on:false,hecho:false,t:0,x:0};
+ON_START.push(()=>{Object.assign(HIS_M9,{on:false,hecho:false,t:0,x:0});});
+ON_STEP.push(()=>{
+  if(levelIdx!==8||state!=='play')return;const M=HIS_M9;
+  if(!M.x){try{const d=ESC_def(),m=d&&ESC_extras(d).find(o=>o.k==='mudanza');if(m)M.x=m.x;}catch(e){}if(!M.x)return;}
+  if(!M.on&&!M.hecho&&P&&P.x>M.x-130&&P.x<M.x+60&&!lock&&!(bossRef&&!bossRef.gone)&&!(banner&&banner.t>0)){M.on=true;M.t=0;}
+  if(!M.on)return;M.t++;const t=M.t;
+  if(t===180)HIS_globo('g1',{primero:'lauti'});
+  if(t===300)try{noise(0.08,0.12,400);tone('square',90,60,0.1,0.06);}catch(e){} // la puerta se cierra de golpe
+  if(t===360)try{tone('sine',600,300,0.15,0.015);}catch(e){} // se apaga una vela
+  if(P.x>M.x+VW*0.7&&t<300)M.t=300;
+  if(M.t>=420){M.on=false;M.hecho=true;}
+});
+ON_DRAW.push(()=>{
+  if(levelIdx!==8||!HIS_M9.x)return;const M=HIS_M9,t=M.t,puerta=M.x+150;
+  if(M.on&&t>=60&&t<300){ // silla y lámpara: bajan la rampa y caminan hasta la puerta
+    for(const[i,f]of[[0,typeof H2_silla==='function'?H2_silla:null],[1,typeof H2_lampara==='function'?H2_lampara:null]]){
+      const tt=t-60-i*24;if(tt<0||!f)continue;const x=Math.min(puerta,M.x+84+tt*0.55);if(x>=puerta&&tt>200)continue;
+      ctx.globalAlpha=x>=puerta?Math.max(0,1-(tt-(puerta-M.x-84)/0.55)/20):1;f(x,GROUND,{cuadro:x<puerta?(tt>>3)%3:-1,cara:1});ctx.globalAlpha=1;}}
+  if(M.on&&t>=300&&t<360){const on=((t-300)>>3)%2===0;if(on){ctx.fillStyle='rgba(8,6,16,0.55)';ctx.fillRect(puerta-30,40,70,GROUND-60);}}
+  if((M.on&&t<360)||!M.hecho){ctx.fillStyle='#ffd070';ctx.fillRect(puerta+24,70,1,2);if(typeof LUZ_halo==='function')LUZ_halo(puerta+24.5,70,4,'#ffb050',0.4);} // la vela
+});
+
+// ================== M9: caminata (codigo-m9.md I) ==================
+// El espejo de EL CASERO bosteza y se duerme donde cayó, y los muebles se acomodan alrededor como un living.
+HIS_CAMINATA[8]=(x,t)=>{
+  if(typeof H2_living==='function')H2_living(x-70,GROUND);
+  if(typeof H2_espejo==='function')H2_espejo(x,GROUND,{cara:t<90?'bostezo':'dormida',t});
+};
+
+// ================== M10: ME PUSO PRECIO (codigo-m10.md D) y frases de la misión ==================
+// Al cruzar la entrada del templo (M10_GATE): EL TASADOR asoma al borde derecho, a los 2 s tira una etiqueta $ que se pega en
+// el pecho del jugador (TAS_ETQ), g1 a los 3 s, y a los 4 s se va corriendo; la etiqueta se despega sola. Además: la frase
+// de EL TASADOR al perder el TATÚ, el grito de ¡LIQUIDACIÓN! antes de la persecución y la de EL CUSTODIO en su fase de oro.
+const HIS_M10={on:false,hecho:false,t:0,x:0,tatu:false,liq:false,oro:false};
+ON_START.push(()=>{Object.assign(HIS_M10,{on:false,hecho:false,t:0,tatu:false,liq:false,oro:false});});
+ON_STEP.push(()=>{
+  if(levelIdx!==M10_IDX||state!=='play')return;const M=HIS_M10,m=HIS_mision()||{},gate=typeof M10_GATE==='number'?M10_GATE:640;
+  if(!M.on&&!M.hecho&&P&&P.x>=gate&&!lock&&!(bossRef&&!bossRef.gone)&&!(banner&&banner.t>0)){M.on=true;M.t=0;M.x=camX+VW-26;}
+  if(M.on){M.t++;const t=M.t;
+    if(t<240)M.x=Math.max(M.x,camX+VW-30); // queda al borde
+    if(t===120&&typeof TAS_ETQ!=='undefined')try{TAS_ETQ.tirar(M.x-4,GROUND-26,P);}catch(e){}
+    if(t===180)HIS_globo('g1');
+    if(t===240&&typeof TAS_ETQ!=='undefined')try{TAS_ETQ.soltar();}catch(e){}
+    if(t>=240)M.x+=2.6;
+    if(t>=320||(P.x>gate+VW*0.8&&t<120)){if(t<180)HIS_globo('g1');M.on=false;M.hecho=true;try{if(typeof TAS_ETQ!=='undefined'&&TAS_ETQ.st==='pegada')TAS_ETQ.soltar();}catch(e){}}}
+  const b=bossRef;
+  if(!M.tatu&&b&&b.type==='j10Tatu'&&(b.hp<=0||b.gone||b.dying)){M.tatu=true;if(m.tatuPierde)HIS_dice(m.tatuPierde,b.x+b.w/2,b.y-8,120);}
+  if(!M.liq&&typeof M10_CHASE!=='undefined'&&camX>=M10_CHASE.at-80&&camX<M10_CHASE.at+40){M.liq=true;if(m.liquidacion)HIS_dice(m.liquidacion,camX+VW*0.7,(typeof camY==='number'?camY:0)+30,110,true);}
+  if(!M.oro&&b&&b.type==='j10Cust'&&b.phase>=1){M.oro=true;if(m.faseOro)HIS_dice(m.faseOro,b.x+(b.w||40)/2,b.y-8,120);}
+});
+ON_DRAW.push(()=>{const M=HIS_M10;if(levelIdx!==M10_IDX||!M.on||typeof TAS_dibujar!=='function')return;
+  try{TAS_dibujar(M.x,GROUND,{pose:M.t>=240?'corre':'parado',cara:M.t>=240?1:-1});}catch(e){}});
 
 // ================== M5: caminata (codigo-m5.md I) ==================
 // La ciudad entera se prende y DON NIEBLA se va flotando, colgado de su dirigible desinflado, chico y lejos, arriba a la izquierda.

@@ -5,7 +5,7 @@ let fireMul=1,dmgMul=1,maxHp=3,medals=0,flares=0,shieldRegen=false;
 const MEDALS=[
   {at:10,name:'BRONCE',col:'#c9824a',desc:'Disparo más rápido',apply:()=>{fireMul*=0.8;}},
   {at:25,name:'PLATA',col:'#cfd6e0',desc:'+1 corazón máximo',each:()=>{maxHp++;P.hp=maxHp;}},
-  {at:45,name:'ORO',col:'#ffd23a',desc:'Escudo y +10 granadas',each:()=>{P.shield=3;P.bombs+=10;}},
+  {at:45,name:'ORO',col:'#ffd23a',desc:'Escudo y +6 granadas',each:()=>{P.shield=3;P.bombs=Math.min(GRANADA.tope,P.bombs+6);}},
   {at:70,name:'PLATINO',col:'#9fe8ff',desc:'Daño ×1.5 en todas las armas',apply:()=>{dmgMul=1.5;}},
   {at:100,name:'DIAMANTE',col:'#b9f3ff',desc:'+1 corazón máximo',each:()=>{maxHp++;P.hp=maxHp;}},
   {at:140,name:'LEYENDA',col:'#ff8ad8',desc:'El escudo se recarga solo',apply:()=>{shieldRegen=true;},each:()=>{P.shield=3;}}

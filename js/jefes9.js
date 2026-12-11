@@ -64,7 +64,7 @@ function J9_updLum(b){
     if(b.t%6===0)J9_sfx('m9Cristal');
     if(b.t>=120)bossDone(b);
     return;}
-  if(rage&&!b.rage){b.rage=true;setBanner('¡LA LUMBRERA SE ENCIENDE!',80);J9_sfx('m9Farol');shake=Math.max(shake,4);}
+  if(rage&&!b.rage){b.rage=true;setBanner(TX.jefes.lumbrera.enciende,80);J9_sfx('m9Farol');shake=Math.max(shake,4);}
   if(b.t%50===0)J9_sfx('m9Cadena');
   b.flare*=0.9;b.shk*=0.9;
   const hoverY=34+Math.sin(b.t/24)*3;
@@ -220,7 +220,7 @@ function J9_updCas(b){
   for(const pl of b.plates)if(pl.st==='orb')pl.a+=ph?0.06:0.04;
   if(b.state==='enter'){ // la mansión se despierta: se prenden las ventanas y los muebles salen volando por la puerta
     J9_tang(b,false);
-    if(b.t===1){setBanner('¡LA MANSIÓN SE DESPIERTA!',110);J9_sfx('m9Risa');}
+    if(b.t===1){setBanner(TX.jefes.casero.mansion,110);J9_sfx('m9Risa');}
     M9.mansion=Math.min(40,Math.floor(b.t/5));if(b.t%5===0&&b.t<100)J9_sfx('m9Cristal');
     shake=Math.max(shake,0.8);
     if(b.t===40){J9_sfx('m9Puertas');J9_sfx('m9Desarma');}
@@ -238,7 +238,7 @@ function J9_updCas(b){
     J9_placeParts(b);return;}
   if(b.state==='dying'){
     J9_casBox(b);J9_tang(b,true);
-    if(b.t===1){setBanner('¡EL CASERO SE DESARMA PARA SIEMPRE!',120);J9_sfx('m9Muere');J9_sfx('m9Risa');b.ch=[];
+    if(b.t===1){setBanner(TX.jefes.casero.desarma,120);J9_sfx('m9Muere');J9_sfx('m9Risa');b.ch=[];
       b.pc.forEach(p=>{p.vx=rand(-1.6,1.6);p.vy=rand(-3,-1);p.fall=1;});}
     b.dim=Math.min(1,b.t/150);
     for(const p of b.pc){if(!p.fall)continue;p.vy+=0.18;p.x+=p.vx;p.y+=p.vy;if(p.y+p.h>=GROUND){p.y=GROUND-p.h;p.vy*=-0.25;p.vx*=0.6;}}
@@ -250,7 +250,7 @@ function J9_updCas(b){
     if(b.t>=190){M9.mansion=0;bossDone(b);}
     return;}
   // --- pelea ---
-  if(!b.phase&&b.hp<b.max*0.5){b.phase=1;b.seq=0;setBanner('¡EL CASERO PIERDE LA PACIENCIA!',90);J9_sfx('m9Risa');shake=Math.max(shake,5);if(b.mode==='idle')b.cd=40;}
+  if(!b.phase&&b.hp<b.max*0.5){b.phase=1;b.seq=0;setBanner(TX.jefes.casero.paciencia,90);J9_sfx('m9Risa');shake=Math.max(shake,5);if(b.mode==='idle')b.cd=40;}
   b.door*=0.9;
   switch(b.mode){
   case 'idle':{
@@ -262,7 +262,7 @@ function J9_updCas(b){
       if(a==='vajilla'){b.mode='vajT';b.n=ph?6:4;while(b.plates.filter(p=>p.st==='orb').length<b.n)b.plates.push({a:rand(0,6),cup:b.plates.length%2,st:'orb'});J9_sfx('m9Puertas');}
       else if(a==='silla'){const tel=ph?30:42;J9_chair(b,pc.x<b.cx?'sillaL':'sillaR',pc.x,tel);
         if(ph)J9_chair(b,pc.x<b.cx?'sillaR':'sillaL',pc.x+(pc.x>A+W/2?-48:48),tel+20);b.mode='silla';}
-      else{b.mode='desarme';J9_sfx('m9Desarma');if(b.told<1){b.told=1;setBanner('¡SE METE EN LAS PAREDES!',80);}
+      else{b.mode='desarme';J9_sfx('m9Desarma');if(b.told<1){b.told=1;setBanner(TX.jefes.casero.paredes,80);}
         b.pc.forEach(p=>{const h=J9_home(b,p);p.sx=h.x;p.sy=h.y;p.dx=pick([b.A+rand(20,W-20)]);p.dy=rand(40,GROUND-30);p.floor=Math.random()<0.4;if(p.floor)p.dy=GROUND+6;});}
     }
     break;}
@@ -377,4 +377,4 @@ function J9_drawCas(b){
 }
 
 // ===== registro en BOSSES (sin índice fijo: el de la misión) =====
-BOSSES[M9_IDX]={mini:{name:'LA LUMBRERA',make:J9_mkLum},villain:{name:'EL CASERO',make:J9_mkCas,g:'C',col:'#b9a3d8'}};
+BOSSES[M9_IDX]={mini:{name:TX.jefes.lumbrera.nombre,make:J9_mkLum},villain:{name:TX.jefes.casero.nombre,make:J9_mkCas,g:'C',col:'#b9a3d8'}};

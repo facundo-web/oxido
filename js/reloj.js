@@ -59,7 +59,7 @@ function JT_fin(b){
   if(tr===0){
     let llena=true;eachPlayer(p=>{if(!p.dead&&p.hp<maxHp){llena=false;}});
     if(!llena){eachPlayer(p=>{if(!p.dead){const a=p.hp;p.hp=maxHp;if(typeof RC_sumaJug==='function')RC_sumaJug(p,'hp',a);}});sub='SALUD LLENA';}
-    else{eachPlayer(p=>{if(p.dead)return;for(const w of Object.keys(p.weapons))if(w!=='harpoon'&&WEAPONS[w]&&WEAPONS[w].max)p.weapons[w]=WEAPONS[w].max;p.bombs=Math.max(p.bombs,Math.min(40,p.bombs+5));});sub='ARMA MEJORADA · MUNICIÓN AL MÁXIMO';}
+    else{eachPlayer(p=>{if(p.dead)return;for(const w of Object.keys(p.weapons))if(w!=='harpoon'&&WEAPONS[w]&&WEAPONS[w].max)p.weapons[w]=WEAPONS[w].max;p.bombs=Math.max(p.bombs,Math.min(GRANADA.tope,p.bombs+5));});sub='ARMA MEJORADA · MUNICIÓN AL MÁXIMO';}
   }else if(tr<3){const n=tr===1?2:1;eachPlayer(p=>{if(!p.dead){const a=p.hp;p.hp=Math.min(maxHp,p.hp+n);if(typeof RC_sumaJug==='function')RC_sumaJug(p,'hp',a);}});sub='+'+n+' ♥';}
   else sub='+'+pts+' PUNTOS';
   const m=JT_MED[tr];
@@ -103,6 +103,7 @@ if(typeof HIST_LOGROS!=='undefined'){
     {id:'jtOro5',n:'RELOJ DE ORO',d:'Sacá 5 medallas de ORO contra villanos',g:'5',col:'#ffd23a',prog:()=>[JT_G.oros,5]},
     {id:'jtRapida',n:'CONTRARRELOJ',d:'Ganá una misión en menos de 2 minutos',g:'2M',col:'#9ad0ff'}];
   const at=HIST_LOGROS.findIndex(a=>a.id==='sinavion');HIST_LOGROS.splice(at>=0?at+1:HIST_LOGROS.length,0,...nuevos);
+  if(typeof HIST_textos==='function')HIST_textos(); // nombres y descripciones de textos.js (ficha 8)
   for(const a of nuevos)HIST_BY[a.id]=a;
   if(typeof HIST_DESAFIO!=='undefined')for(const a of nuevos)HIST_DESAFIO.add(a.id);
 }

@@ -42,7 +42,7 @@ function torre(c2){
 }
 // haces del reflector: al cielo (se apaga antes de las nubes: nada proyectado), al dirigible del jefe y a la calle
 function haces(c2){
-  if(typeof M5==='undefined'||typeof M5_tower!=='function')return;const sl=M5.sl,t=M5_tower(),tx=t.x,ty=50;
+  if(ESC.limpio||typeof M5==='undefined'||typeof M5_tower!=='function')return;const sl=M5.sl,t=M5_tower(),tx=t.x,ty=50;
   c2.save();c2.globalCompositeOperation='lighter';c2.imageSmoothingEnabled=true;
   const haz=(x2,y2,w0,w1,a)=>{if(a<=0.01)return;const g=c2.createLinearGradient(tx,ty,x2,y2);g.addColorStop(0,ESC_rgba('#fff0c8',0.16*a));g.addColorStop(1,ESC_rgba('#fff0c8',0));
     c2.fillStyle=g;const dx=x2-tx,dy=y2-ty,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;c2.beginPath();c2.moveTo(tx+nx*w0,ty+ny*w0);c2.lineTo(x2+nx*w1,y2+ny*w1);c2.lineTo(x2-nx*w1,y2-ny*w1);c2.lineTo(tx-nx*w0,ty-ny*w0);c2.closePath();c2.fill();};

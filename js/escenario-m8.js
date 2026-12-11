@@ -42,14 +42,15 @@ const def={
   capas:[
     // 1 · cielo de tormenta: nubes pesadas arriba, claro hacia el horizonte; el volcán de mision8.js y relámpagos lejanos
     {id:'cielo',cielo:true,ancho:W,y:-40,alto:G+40,dibujar(g,w,h){
-      const Y0=40;P.escalones(g,w,h,[[0,C.cielo],[Y0+30,C.cielo],[Y0+60,C.cielo2],[Y0+86,C.cielo3],[Y0+106,C.cielo4],[Y0+120,C.horizonte],[h,C.horizonte]],4);
+      const Y0=40,L_=ESC.limpio; // créditos: tarde clara (mismos escalones, cielo despejado)
+      P.escalones(g,w,h,[[0,L_?'#6a9aa4':C.cielo],[Y0+30,L_?'#7eaab0':C.cielo],[Y0+60,L_?'#98bcb8':C.cielo2],[Y0+86,L_?'#b4ccb8':C.cielo3],[Y0+106,L_?'#ccd8b0':C.cielo4],[Y0+120,C.horizonte],[h,C.horizonte]],4);
       for(let r=30;r>10;r-=7){g.globalAlpha=0.12;P.disc(g,240,Y0+60,r,'#f0f0c0');}g.globalAlpha=0.5;P.disc(g,240,Y0+60,8,'#fff8d8');g.globalAlpha=1;   // sol tapado
-      P.cresta(g,w,Y0+10,8,3,C.nube,1.4,0);P.R(g,0,0,w,Y0+6,C.nube);P.cresta(g,w,Y0+20,5,9,C.nubeHi,2.2,0);
+      if(!ESC.limpio){P.cresta(g,w,Y0+10,8,3,C.nube,1.4,0);P.R(g,0,0,w,Y0+6,C.nube);P.cresta(g,w,Y0+20,5,9,C.nubeHi,2.2,0);} // créditos: sin nubes de tormenta
       for(let i=0;i<5;i++)P.R(g,Math.floor(hsh(i*3.3)*w),Y0+30+i*6,30+Math.floor(hsh(i)*40),1,C.cielo2);},
       vivo(c2,ox,oy){
         if(typeof M8_volcan==='function')try{M8_volcan();}catch(e){}
         // relámpago lejano: rama de 1 px y un fogonazo en las nubes, cada tanto (nunca con MOVIMIENTO REDUCIDO)
-        if(ESC_reducido())return;const per=420,t=T%per,k=Math.floor(T/per);if(t>9)return;
+        if(ESC_reducido()||ESC.limpio)return;const per=420,t=T%per,k=Math.floor(T/per);if(t>9)return;
         const x0=30+Math.floor(hsh(k*1.7)*170),y=Math.round(oy+40+8);c2.save();c2.globalCompositeOperation='lighter';c2.imageSmoothingEnabled=true;
         c2.globalAlpha=0.35*(1-t/10);c2.drawImage(ESC_glow('#d8e8ff'),x0-40,y-24,80,48);c2.restore();
         if(t<5){c2.fillStyle='#e8f0ff';let x=x0;for(let yy=y;yy<y+34;yy+=2){c2.fillRect(x,yy,1,2);x+=hsh(k*9+yy)<0.5?-1:1;}}}},

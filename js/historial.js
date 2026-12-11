@@ -87,7 +87,7 @@ const HIST_LOGROS=[
   {id:'yuyo',n:'MADRE YUYO',d:'Vencé al villano de la misión 3',g:'Y',col:'#8fd65a',secret:true},
   {id:'intacto',n:'INTOCABLE',d:'Ganá una misión sin recibir daño',ico:'shield',col:'#7ab8ff'},
   {id:'rescate',n:'NADIE SE QUEDA',d:'Rescatá a todos los prisioneros de una misión',g:'R',col:'#9fe8a0'},
-  {id:'gatito',n:'MICHI A SALVO',d:'Ganá una misión con OLIVER vivo',g:'M',col:'#ffb0d8'},
+  {id:'gatito',n:'MICHI A SALVO',d:'Ganá una misión con OLIVER vivo',g:'7',col:'#ffb0d8'},
   {id:'arsenal',n:'ARSENAL',d:'Usá las 5 armas en una partida',ico:'heavy',col:'#e8c25a'},
   {id:'cien',n:'100 BAJAS',d:'100 bajas en una partida',g:'100',col:'#ffb0a0'},
   {id:'k500',n:'500 EN TOTAL',d:'500 bajas sumando todas las partidas',g:'500',col:'#ff8a6a',prog:t=>[t.kills,500]},
@@ -115,6 +115,11 @@ if(typeof BOSSES!=='undefined'){
     extra.push({id,n:v.name,d:'Vencé al villano de la misión '+(i+1),g:v.g||HIST_plain(v.name).split(' ').filter(w=>!/^(EL|LA|LOS|LAS|DE|DEL)$/.test(w)).slice(0,2).map(w=>w[0]).join(''),col:v.col||'#ff6b5b',secret:true});});
   HIST_LOGROS.splice(at,0,...extra);
 }
+// nombre y descripción de cada logro desde textos.js (TX.logros.lista[id] = [nombre, qué hacer]; ficha 8 de Textos).
+// El id no cambia: lo ganado sigue ganado. reloj.js llama de nuevo después de sumar los suyos.
+const HIST_TX=(k,r)=>{try{return TX.logros[k]||r;}catch(e){return r;}};
+function HIST_textos(){try{const Lt=TX.logros.lista;for(const a of HIST_LOGROS){const t=Lt[a.id];if(t){a.n=t[0];a.d=t[1];}}}catch(e){}}
+HIST_textos();
 const HIST_BY={};for(const a of HIST_LOGROS)HIST_BY[a.id]=a;
 const HIST_CHARN=()=>typeof CHARS!=='undefined'?CHARS.map(c=>c.name):['FACU','JOSE','LAUTI'];
 const HIST_pops=[];
@@ -351,7 +356,7 @@ function histDrawPops(top=20,below=false,bot=false){ // bot: top es el borde de 
   const k=Math.min(1,e/0.2,(DUR-e)/0.3),a=p.a,y=Math.round(top+(below?30:-6)*(1-Math.min(1,e/0.2)));
   ctx.globalAlpha=Math.max(0,Math.min(1,k*1.5));
   const mas=HIST_pops.length>1?' +'+(HIST_pops.length-1):'';
-  const r=avTira([['¡LOGRO! '+a.n+mas,'#ffe08a'],[a.d,'#ccc']],bot,y,a.col,15,true);
+  const r=avTira([[((typeof TX!=='undefined'&&TX.logros&&TX.logros.nuevo)||'¡LOGRO!')+' '+a.n+mas,'#ffe08a'],[a.d,'#ccc']],bot,y,a.col,15,true);
   HIST_icon(a,r.x+2,r.y+Math.round((r.h-12)/2),12,true);
   ctx.globalAlpha=1;
 }
@@ -378,7 +383,7 @@ function HIST_drawLogros(){
     ctx.fillStyle=sel?'rgba(243,201,105,0.2)':on?'rgba(42,31,48,0.85)':'rgba(18,12,24,0.75)';ctx.fillRect(x,y,cw,ch);
     if(sel){ctx.strokeStyle='#f3c969';ctx.lineWidth=1;ctx.strokeRect(x+0.5,y+0.5,cw-1,ch-1);}
     HIST_icon(a,x+2,y+2,15,on);
-    const name=on||!a.secret?a.n:'???',ls=HIST_wrap(name,4,cw-22).slice(0,2);
+    const name=on||!a.secret?a.n:HIST_TX('oculto','???'),ls=HIST_wrap(name,4,cw-22).slice(0,2);
     ls.forEach((l,j)=>txt(l,x+20,y+(ls.length>1?4+j*5.5:7),4,on?'#fff':'#6a5f72','left',false));
   });
   // detalle del elegido
@@ -388,13 +393,13 @@ function HIST_drawLogros(){
   const a=HIST_LOGROS[HIST_cur],on=!!HIST.logros[a.id],y=y0+Math.min(rows,HIST_ROWS)*(ch+gy)+2;
   ctx.fillStyle='rgba(18,12,24,0.85)';ctx.fillRect(x0,y,W-x0*2,26);ctx.fillStyle=on?a.col:'#3a2f40';ctx.fillRect(x0,y,W-x0*2,1);
   HIST_icon(a,x0+3,y+3,20,on);
-  txt(on||!a.secret?a.n:'???',x0+28,y+3,6,on?a.col:'#aaa','left',false);
+  txt(on||!a.secret?a.n:HIST_TX('oculto','???'),x0+28,y+3,6,on?a.col:'#aaa','left',false);
   txt(a.d,x0+28,y+11,5,'#ddd','left',false);
-  if(on)txt('Lo ganaste el '+HIST_date(HIST.logros[a.id]),x0+28,y+18.5,4,'#7dff9a','left',false);
+  if(on)txt(tx(HIST_TX('ganado','Lo ganaste el {fecha}'),{fecha:HIST_date(HIST.logros[a.id])}),x0+28,y+18.5,4,'#7dff9a','left',false);
   else if(a.prog){const[c,m]=a.prog(HIST.totals),v=Math.min(c,m),bx=x0+28,bw=70;
     ctx.fillStyle='#2a1f30';ctx.fillRect(bx,y+19.5,bw,3);ctx.fillStyle='#f3c969';ctx.fillRect(bx,y+19.5,bw*v/m,3);
     txt(v+' / '+m,bx+bw+4,y+18.5,4,'#f3c969','left',false);}
-  else txt('Todavía no',x0+28,y+18.5,4,'#8a7f92','left',false);
+  else txt(HIST_TX('todavia','Todavía no'),x0+28,y+18.5,4,'#8a7f92','left',false);
   txt('← → ↑ ↓ mirar  ·  '+HIST_back()+' volver',W/2,H-7,4,'#aaa','center',false);
   if(typeof zona==='function')zona(W/2-70,H-9,140,8,{clic:RA_volver});
 }

@@ -34,7 +34,7 @@ const PIELES=[
   {nombre:'Ciudad embrujada',sold:'Soldado fantasma',dron:'Calabaza voladora',gran:'Tira velas',esc:'Tapa de ataúd',
     pal:{h:'#b8a8d8',H:'#e0d8f4',s:'#d8d0ec',S:'#b0a4d0',e:'#3a2a5a',r:'#9888b8',v:'#a898c8',V:'#8878a8',p:'#9888b8',P:'#786898',b:'#685888'},
     g:{v:'#7a5a9a',V:'#5a3e7a'},sh:{v:'#8a7aa8',V:'#6a5a88'},chapa:['#1e1428','#4a2e3a','#b9a3d8'],muerte:['#e0d8f4','#b9a3d8'],son:'uuh',alfa:0.82,flota:true},
-  {nombre:'Templo perdido',sold:'Guardián del templo',dron:'Máscara de piedra',gran:'Tira ídolos',esc:'Escudo de piedra',
+  {nombre:'Templo perdido',sold:'Guardián del templo',dron:'Máscara de piedra',gran:'Tira máscaras',esc:'Escudo de piedra',
     pal:{h:'#8a7a5a',H:'#c8a84a',s:'#7a6a50',S:'#5a4a38',e:'#ffd84a',r:'#c8a84a',v:'#9a8a6a',V:'#7a6a4a',p:'#6a5a40',P:'#4a3e2c',b:'#3a3024'},
     g:{v:'#7a5a2a',V:'#5a4018'},sh:{v:'#8a8070',V:'#6a6050'},chapa:['#2a2418','#8a8070','#e8b84a'],muerte:['#c8b890','#e8b84a'],son:'piedra'}];
 const PI_CACHE={};

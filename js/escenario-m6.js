@@ -76,7 +76,8 @@ const def={
         x+=bw+6+Math.floor(R()*16);}
       P.R(g,0,base,w,10,C.medioDk);P.banda(g,w,base-30,base+4,C.niebla,0,0.18);},
       // COMPRO TODO: cartel de neón magenta en el medio, que se corta con fallas de imagen (quieto con MOVIMIENTO REDUCIDO)
-      vivo(c2,ox,oy,c){ESC_cada(c,ox,380,60,x=>{const X=Math.round(x),Y=Math.round(oy+20),t=typeof pfLienzo==='function'?pfLienzo('COMPRO TODO','#ff5ad0'):null;if(!t)return;
+      vivo(c2,ox,oy,c){if(ESC.limpio)return; // créditos: sin cartel, etiquetas ni bloque $
+        ESC_cada(c,ox,380,60,x=>{const X=Math.round(x),Y=Math.round(oy+20),t=typeof pfLienzo==='function'?pfLienzo('COMPRO TODO','#ff5ad0'):null;if(!t)return;
         const falla=!ESC_reducido()&&hsh((T>>3)+7)<0.12;c2.fillStyle='#120a30';c2.fillRect(X-2,Y-2,t.width+4,t.height+3);
         if(falla){const k=2+Math.floor(hsh(T>>1)*3);c2.drawImage(t,0,0,t.width,k,X+2,Y,t.width,k);c2.drawImage(t,0,k,t.width,t.height-k,X-1,Y+k,t.width,t.height-k);}else c2.drawImage(t,X,Y);
         ESC_H.etiqueta(c2,X+t.width+2,Y-6);});

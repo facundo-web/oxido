@@ -9,7 +9,7 @@
 //   Mundo 3: te rodean (un tercio entra por la izquierda), saltan más entre plataformas y atacan en grupo (cuando uno
 //            apunta, los que estaban por tirar tiran con él).
 //   Final:   todo junto.
-// Además, por misión: vida ×(1 + 4 % por misión) y cadencia ×(1 − 2,5 % por misión), multiplicado con la dificultad.
+// Además, por misión: vida ×(1 + 2 % por misión; antes 4 %, ver ritmo.js) y cadencia ×(1 − 2,5 % por misión), multiplicado con la dificultad.
 // Guardianes: el villano de las misiones 3, 6 y 9 es el guardián de su mundo: más grande, 50 % más de vida, tres fases
 // (en cada una se apura y llama refuerzos) y al vencerlo se abre el mundo siguiente.
 // Prefijo MU_.
@@ -17,7 +17,7 @@ const mundoDe=i=>i<3?1:i<6?2:i<9?3:4;
 const MU_NOMBRE=['','MUNDO 1','MUNDO 2','MUNDO 3','FINAL'];
 const MU_GUARDIAN={2:1,5:2,8:3}; // índice de misión → mundo que cuida
 const MU_COMUNES={soldier:1,grenadier:1,shield:1};
-const MU_vida=()=>1+0.04*levelIdx,MU_cad=()=>1-0.025*levelIdx;
+const MU_vida=()=>1+0.02*levelIdx,MU_cad=()=>1-0.025*levelIdx; // vida: 2 % por misión (antes 4 %); lo demás lo ponen los verbos combinados (ritmo.js)
 const MU_tiene=(n)=>{const m=mundoDe(levelIdx);return m===n||m===4;};
 
 // ---------- al aparecer: vida por misión, cobertura (mundo 2) y por la izquierda (mundo 3) ----------

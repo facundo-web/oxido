@@ -111,10 +111,15 @@ function EA_puntos(x,y,n,pre){
   parts.push({k:'flash',x:x+5,y:y+5,life:3,maxl:3,size:5});parts.push({k:'ring',x:x+5,y:y+5,r:3,max:12,life:10,maxl:10,col:'255,240,180'});
   setBanner((pre?pre+' · ':'')+'+'+n+' PUNTOS',40);
 }
-// el globo de "NECESITÁS LA ESCOPETA": sale al tocarla, una vez cada ~1,5 s por cajita
+// la plantilla de textos.js (busca la clave 'necesitas' donde esté) o la de reserva
+function EA_textoNecesitas(){try{if(TX.globos&&TX.globos.necesitas)return TX.globos.necesitas;}catch(e){}return'{arma}\nLIBERÁ PRISIONEROS';}
+// el globo de "LA ESCOPETA / LIBERÁ PRISIONEROS": sale al tocarla, una vez cada ~1,5 s por cajita (dice cómo se consigue)
 function EA_necesitas(k){
+  if(winT||(typeof MC!=='undefined'&&MC&&MC.ganada))return; // misión ganada: no tapa la pantalla de resultados
   const t=EA_glT.get(k);if(t!==undefined&&T-t<90)return;EA_glT.set(k,T);EA.bloqueos++;
-  const o=P.ride||P;parts.push({k:'txt',g:'habla',s:'NECESITÁS '+EA_NOMBRE[k.arma],x:o.x+(o.w||8)/2,y:o.y-2,life:70,maxl:70});
+  const o=P.ride||P,nom=EA_NOMBRE[k.arma],s=tx(EA_textoNecesitas(),{arma:nom});
+  if(typeof HIS_dice==='function')HIS_dice(s,o.x+(o.w||8)/2,o.y-2,110); // globo de 2 renglones (globos.js)
+  else parts.push({k:'txt',g:'habla',s,x:o.x+(o.w||8)/2,y:o.y-2,life:70,maxl:70});
   try{tone('square',220,160,0.08,0.03);}catch(e){}
   k.sacude=8;
 }
@@ -188,13 +193,13 @@ function EA_dar(pr,x,y){
   case 'avion':k.kind='A';collect('A',x,y,k);break;
   case 'escudo':k.kind='E';collect('E',x,y,k);break;
   case 'aliado': // no entró (ya hay 2 amigos): puntos
-  default:EA_puntos(x,y,EA_PUNTOS_SOBRA,'¡GRACIAS!');}
+  default:EA_puntos(x,y,EA_PUNTOS_SOBRA,(typeof TX!=='undefined'&&TX.globos||{}).sobra||'¡GRACIAS!');}
 }
 
 // ---------- el íconito dentro del globo ¡AYUDA! ----------
 let EA_prDib=null;
 {const dpr0=drawPrisoner;drawPrisoner=function(pr){EA_prDib=pr;try{return dpr0(pr);}finally{EA_prDib=null;}};}
-const EA_GLOBO='¡AYUDA!',EA_GLOBO_ICO='¡AYUDA!    ';
+const EA_GLOBO=(typeof TX!=='undefined'&&TX.globos&&TX.globos.ayuda)||'¡AYUDA!',EA_GLOBO_ICO=EA_GLOBO+'    '; // el ícono va en el lugar de los espacios
 // globos.js puede juntar los globos y dibujarlos al final (GL_diferir): el prisionero viaja dentro de las opciones del
 // globo (o.eaPr), así el ícono se dibuja cuando el globo se dibuja de verdad
 {const g0=globo;globo=function(s,ax,ay,o){

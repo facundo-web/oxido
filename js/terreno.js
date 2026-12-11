@@ -262,3 +262,80 @@ function TR_dibCorriente(z){
 // para el escenario (escenario-m9.js, luces()): ¿el farol de la calle en x está apagado por su zona de luz?
 // devuelve true solo si x es el farol de una zona 'luz' que en este momento está apagada (o titilando apagada)
 function TR_farolApagado(x){for(const z of TR.zonas)if(z.tipo==='luz'&&Math.abs(z.fx-x)<6)return!z.on||(z.aviso&&(T>>2)%2===1);return false;}
+
+// ================== M8 · lianas sobre el barranco ==================
+// El piso tiene un BARRANCO (un hueco hasta abajo) y del follaje cuelgan LIANAS. Saltando contra una liana el jugador se
+// agarra solo; ← → lo hamacan (péndulo); SALTAR lo suelta con el envión del péndulo (sale volando para donde iba); ↓ lo
+// deja caer. Se puede disparar colgado. Si cae al barranco: pierde 1 ♥ y aparece del otro lado (nunca queda trabado).
+// presentar: 1032–1100, una liana, y caer NO cuesta nada (antes de la arena del jefe chico) · desarrollar: 1614–1696, dos
+// lianas seguidas, justo antes del primer RESORTE (1740) · torcer: 2672–2838, ancho, con la plataforma de 2750 como isla en
+// el medio (con un rehén arriba) y enemigos llegando. Ningún barranco pisa cajas, coberturas, rehenes ni arenas.
+// Los vehículos NO cruzan (no se cuelgan, no se apoyan en plataformas sobre el barranco y saltan ~120 px): si un
+// vehículo cae, sale del otro lado con un cuarto menos de blindaje. Los soldados que caen se pierden.
+TR_MISION[7]=()=>{
+  const z=[TR_barranco(1032,1100,[1066],true),TR_barranco(1614,1696,[1636,1674],false),TR_barranco(2672,2838,[2694,2728],false)];
+  if(typeof MO_pozos!=='undefined')for(const b of z)MO_pozos.push({x0:b.x0,x1:b.x1,tr:1}); // land() no tiene piso ahí (momentos.js)
+  return z;};
+const TR_ANCLA=28,TR_LARGO=96;
+function TR_barranco(x0,x1,lianas,seguro){return{tipo:'barranco',x0,x1,y:GROUND,seguro,empuje:0,velocidad:1,agarre:1,gravedad:1,
+  lianas:lianas.map(ax=>({ax,ay:TR_ANCLA,L:TR_LARGO,ang:0,w:0})),upd:TR_updBarranco,dibujar:TR_dibBarranco};}
+// el punto de agarre de una liana (la punta) según su ángulo
+const TR_punta=l=>({x:l.ax+Math.sin(l.ang)*l.L,y:l.ay+Math.cos(l.ang)*l.L});
+function TR_updBarranco(z){
+  // las lianas solas se mecen apenas (y vuelven al centro)
+  for(const l of z.lianas){if(l.quien)continue;l.w+=-Math.sin(l.ang)*0.004-l.w*0.02+Math.sin(T/40+l.ax)*0.0004;l.ang+=l.w;}
+  for(const p of players){if(p.dead||p.ride)continue;
+    if(p._liana){withP(p,TR_colgar);continue;} // con las teclas de ese jugador (de a 2, Pruebas)
+    // agarrarse: en el aire, las manos cerca de la punta de una liana libre
+    // (en toda la mitad de abajo de la liana, no solo en la punta: así agarrarse es fácil)
+    if(!p.onGround&&!(p._lianaSuelta>0))for(const l of z.lianas){if(l.quien)continue;const hx=p.x+4,hy=p.y+4,d=hy-l.ay,c=Math.cos(l.ang)||1;
+      const xl=l.ax+Math.tan(l.ang)*d;
+      if(d>l.L*0.55&&d<l.L*c+12&&Math.abs(hx-xl)<9){p._liana=l;l.quien=p;p._lr=clamp(Math.hypot(hx-l.ax,hy-l.ay),l.L*0.55,l.L);l.w=clamp((p.vx||0)*Math.cos(l.ang)/l.L+(p._trCarry||0)/l.L,-0.06,0.06);p._trCarry=0;
+        try{SFX.jump();}catch(e){}parts.push({k:'p',x:hx,y:hy,vx:0,vy:0.3,g:0.05,life:14,maxl:14,size:1,col:'#6a9a3a'});break;}}
+    if(p._lianaSuelta>0)p._lianaSuelta--;
+    // el envión al soltarse: dura en el aire (jugador.js pisa p.vx cada cuadro con las flechas)
+    if(p._trCarry&&!p._liana){if(p.onGround)p._trCarry=0;else{p.x+=p._trCarry-(p.vx||0)*0.2;p._trCarry*=0.96;if(Math.abs(p._trCarry)<0.2)p._trCarry=0;}}
+  }
+  TR_caidas(z);
+}
+function TR_colgar(p){
+  const l=p._liana,mv=(held('right')?1:0)-(held('left')?1:0);
+  // péndulo: gravedad + lo que empuja el jugador (más fuerza cuando va a favor)
+  const r=p._lr||l.L;l.w+=-Math.sin(l.ang)*(0.32/r)*1.6+mv*0.0012;l.w*=0.996;l.ang=clamp(l.ang+l.w,-1.15,1.15);if(Math.abs(l.ang)>=1.15)l.w*=-0.3;
+  const pt={x:l.ax+Math.sin(l.ang)*r,y:l.ay+Math.cos(l.ang)*r};p.x=pt.x-4;p.y=pt.y-4;p.vy=0;p.onGround=false;p.plat=null;if(mv)p.face=mv;
+  const salta=tapped('jump')||(typeof simpleDe==='function'&&simpleDe(p.slot)&&tapped('up'));
+  if(salta||held('down')){ // soltarse: con saltar sale con el envión (tangente del péndulo) y un empujón para arriba
+    const vt=l.w*r;p._trCarry=salta?clamp(vt*Math.cos(l.ang)*1.1,-3,3):0;p.vy=salta?clamp(-vt*Math.sin(l.ang)-2.8,-5.5,1):0.5;
+    l.quien=null;p._liana=null;p._lianaSuelta=14;if(salta)try{SFX.jump();}catch(e){}}
+}
+// lo que cae al barranco: el jugador pierde 1 ♥ (en el primero no) y aparece del otro lado; un vehículo, igual con −¼ de
+// blindaje; un soldado se pierde
+function TR_caidas(z){
+  const otroLado=(o,w)=>{o.x=clamp(z.x1+4,camX+4,camX+VW-(w||8)-4);o.y=GROUND-(o.h||18);o.vy=0;o.onGround=true;o.plat=null;};
+  for(const p of players){if(p.dead||p.ride||p._liana)continue;
+    if(p.x+4>z.x0&&p.x+4<z.x1&&p.y>GROUND+6){ // cae poco: antes de salir de cuadro ya aparece del otro lado
+      if(!z.seguro){p.inv=0;withP(p,()=>hurtPlayer(1));}
+      if(!p.dead){otroLado(p);p.inv=Math.max(p.inv,60);dust(p.x+4,GROUND,6);}}}
+  for(const m of mechs){if(m.dying||m.x+m.w/2<z.x0||m.x+m.w/2>z.x1||m.y+m.h<GROUND+24)continue;
+    if(!z.seguro)m.armor=Math.max(1,m.armor-Math.ceil(m.max/4));otroLado(m,m.w);if(m.ride&&m.by){m.by.x=m.x+m.w/2-4;m.by.y=m.y+m.h-18;}}
+  for(const e of enemies)if(!e.gone&&!isBoss(e)&&e.y>GROUND+12&&e.x+e.w/2>z.x0&&e.x+e.w/2<z.x1)e.gone=true;
+}
+// dibujo de respaldo: el barranco (oscuro, hasta abajo, con bordes de tierra y raíces) y las lianas con hojas
+function TR_dibBarranco(z){
+  ctx.fillStyle='#0d140c';ctx.fillRect(z.x0,GROUND,z.x1-z.x0,H*2);
+  ctx.fillStyle='#2a1e14';for(let i=0;i<6;i++){ctx.fillRect(z.x0,GROUND+i*4,2+hash(i)*3,3);ctx.fillRect(z.x1-2-hash(i+5)*3,GROUND+i*4,2+hash(i+5)*3,3);}
+  ctx.fillStyle='#4a6a2a';ctx.fillRect(z.x0-3,GROUND-1,5,2);ctx.fillRect(z.x1-2,GROUND-1,5,2);
+  if(z.seguro){ctx.fillStyle='rgba(90,130,60,0.5)';ctx.fillRect(z.x0+2,GROUND+22,z.x1-z.x0-4,3);} // el primero: colchón de hojas abajo
+  for(const l of z.lianas){const pt=TR_punta(l),mx=(l.ax+pt.x)/2+Math.sin(l.ang)*6;
+    ctx.strokeStyle='#120c18';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(l.ax,l.ay-30);ctx.lineTo(l.ax,l.ay);ctx.quadraticCurveTo(mx,(l.ay+pt.y)/2,pt.x,pt.y);ctx.stroke();
+    ctx.strokeStyle='#4a7a2a';ctx.lineWidth=1.4;ctx.stroke();
+    for(let k=1;k<6;k++){const t=k/6,x=l.ax+(pt.x-l.ax)*t+Math.sin(l.ang)*4*Math.sin(t*3.14),y=l.ay+(pt.y-l.ay)*t;ctx.fillStyle=k%2?'#6a9a3a':'#3e6a24';ctx.fillRect(q(x+(k%2?1:-3)),q(y),2,1.5);}
+    ctx.fillStyle=l.quien?'#ffe08a':'#8aba4a';ctx.fillRect(q(pt.x-1.5),q(pt.y-1),3,3);} // la punta, donde se agarra
+}
+// Los vehículos no cruzan un barranco saltando de plataforma en plataforma: con el centro sobre el barranco
+// no se apoyan en plataformas (las de M8 en 2230 y 2380 hacían de puente). Así el RESORTE no anula las lianas:
+// salta como mucho ~120 px y el barranco C mide 170. Los jugadores a pie sí pueden usar esas plataformas.
+{const l0=land;land=function(o,pb,allowPlat){
+  if(allowPlat&&TR.zonas&&typeof mechs!=='undefined'&&mechs.includes(o)){const cx=o.x+o.w/2;
+    for(const z of TR.zonas)if(z.tipo==='barranco'&&cx>z.x0&&cx<z.x1){allowPlat=false;break;}}
+  return l0(o,pb,allowPlat);};}

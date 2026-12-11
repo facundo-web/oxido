@@ -156,7 +156,7 @@ function drawBadge(cx,cy,lvl,r=5){
     ctx.fillStyle='rgba(255,255,255,0.6)';ctx.fillRect(cx-r*0.55,cy-r*0.6,1,1);
   }
 }
-const bossShown=()=>bossRef&&!bossRef.gone&&bossRef.state!=='enter';
+const bossShown=()=>bossRef&&!bossRef.gone&&bossRef.state!=='enter'&&!(typeof FI!=='undefined'&&FI.on); // en el final (final.js) se van la barra y el reloj
 // ================== HUD en juego ==================
 function drawHUD(){
   // HUD Hondo (notas/arte/fichas/codigo.md, D): panel oscuro a la izquierda, puntaje en dígitos 5×7 a la derecha y

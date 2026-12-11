@@ -46,7 +46,7 @@
 //    luces:[{x,y,r,col,fuerza,tipo}] | fn(nivel)->[...], ambientes:{base,dia,tarde,noche,amanecer,lluvia,...},
 //    oscPersonajes:0.35, semilla}
 //   · ambientes.X: {tinte,tinteA,modo} o {tintes:[[modo,col,a],...]}, nieblaMas, nieblaCol, oscuridad, oscCol, luces
-const ESC={defs:new Map(),amb:null,ambKey:'',ext:null,on:true,debug:false,oculto:{},trasCielo:[],trasLejos:[],temp:[],
+const ESC={limpio:false,defs:new Map(),amb:null,ambKey:'',ext:null,on:true,debug:false,oculto:{},trasCielo:[],trasLejos:[],temp:[],
   ms:{fondo:0,mundo:0},cuenta:0,partida:0};
 const ESC_OSC_MAX=0.35,ESC_OSC_PERS=0.15; // tope de oscuridad sobre el fondo y sobre los personajes (guía Hondo)
 try{const u=new URLSearchParams(location.search).get('esc');if(u==='0')ESC.on=false;if(u==='capas')ESC.debug=true;}catch(e){}
@@ -235,7 +235,7 @@ function ESC_fondo(){
     const ox=-camX*ESC_parFondo(c.par),rp=ESC_reposo();let oy=c.y+(camY-rp)*(1-ESC_parFondo(c.parY));
     let x0=((ox%c.ancho)+c.ancho)%c.ancho-c.ancho;
     if(c.paso==='pixel'){x0=Math.round(x0);oy=Math.round(oy);}else{x0=q(x0);oy=q(oy);}
-    if(c.alfa<1)ctx.globalAlpha=c.alfa;
+    {const al=c.alfa*(ESC.limpio&&/bruma|niebla/.test(c.id)?0.5:1);if(al<1)ctx.globalAlpha=al;} // créditos: la bruma a la mitad
     if(c.cielo&&c.colTop&&oy>top){ctx.fillStyle=c.colTop;ctx.fillRect(-1,top,ancho,oy-top+0.5);}
     for(let x=x0;x<VW+1;x+=c.ancho)ctx.drawImage(c.fin,x,oy,c.ancho,c.alto);
     const pie=c.cielo||c.pie==='auto'?c.colBot:c.pie;
@@ -494,7 +494,7 @@ const P=ESC_px,TINTA='#17141f';
 const MAD={c:'#7a443c',hi:'#e8a060',dk:'#603c4a'};
 const ACERO={c:'#4a5268',hi:'#7a8498',dk:'#2e3446',rem:'#9aa4b0',oro:'#c9a43a'};
 // etiqueta $ (9 de alto): hilo de 1 px claro, cartón #e8d8b0 con borde de tinta y el $ de 3×5 con la barra que sobresale
-function etiqueta(g,x,y){P.R(g,x+3,y,1,3,'#d8c8a0');P.R(g,x,y+3,7,11,TINTA);P.R(g,x+1,y+4,5,9,'#e8d8b0');
+function etiqueta(g,x,y){if(ESC.limpio)return;P.R(g,x+3,y,1,3,'#d8c8a0');P.R(g,x,y+3,7,11,TINTA);P.R(g,x+1,y+4,5,9,'#e8d8b0');
   for(const[a,b]of[[1,0],[0,1],[1,1],[2,1],[0,2],[0,3],[1,3],[2,3],[2,4],[0,5],[1,5],[2,5],[1,6]])P.R(g,x+2+a,y+5+b,1,1,TINTA);}
 function caja(c,d){
   const x=Math.round(c.x),y=Math.round(c.y);
@@ -527,7 +527,7 @@ function tasador(c2,x,y,col){
 }
 // chapa pintada a mano con un cartel de la banda (texto en letra pixel) y la etiqueta $; lienzo de w × 22 (va arriba de la cabeza)
 function chapa(d,texto,w){
-  return ESC_sprite(d,'H-chapa-'+texto+w,w,22,(g)=>{
+  return ESC_sprite(d,'H-chapa-'+texto+w,w,22,(g)=>{if(ESC.limpio)return; // créditos: sin carteles de la banda
     P.R(g,0,2,w,18,TINTA);P.R(g,1,3,w-2,16,'#5a4a50');for(let i=3;i<w-1;i+=4)P.R(g,i,4,1,14,'#4a3c44');P.R(g,1,3,w-2,1,'#7a6a70');
     for(let i=0;i<4;i++){const h=Math.floor((Math.sin(i*7.3+w)*0.5+0.5)*6);P.R(g,4+i*Math.floor((w-8)/4),12,2,h,'#6a3a30');} // óxido chorreado
     const t=typeof pfLienzo==='function'?pfLienzo(texto,'#e8e0c8'):null;if(t){g.globalAlpha=0.7;g.drawImage(t,4,6);g.globalAlpha=1;} // crema al 70 %: no compite con los personajes; la etiqueta va a la derecha
@@ -536,3 +536,51 @@ function chapa(d,texto,w){
 }
 return{caja,cofre,etiqueta,tasador,chapa,TINTA};
 })();
+
+// ---------- créditos "EL MUNDO SIN ÓXIDO": foto fija del escenario Hondo de una misión con su ambiente "limpio" ----------
+// ESC_fotoLimpia(theme, x) → lienzo de 320 × 180 (capas, piso, decorado y plataformas; sin personajes), guardado en caché.
+// theme: el de la misión ('dusk','port','swamp','desert','noche','datos','nave','selva','embrujada','templo', o 'frigorifico'),
+// así no depende del número de misión. x: dónde se para la cámara (ESC_FOTO_X tiene uno lindo por misión).
+const ESC_FOTO_X={dusk:560,port:620,swamp:1040,desert:1900,noche:860,datos:1440,nave:1880,selva:300,embrujada:1380,templo:2880,frigorifico:20};
+const ESC_FOTOS=new Map();
+let ESC_FOTO_HORA='amanecer'; // el mundo sin óxido: amanece (un día nuevo)
+// el mundo sanado: saturación un escalón arriba y las luces cálidas (fuego, faroles, ventanas, sol) un poco más presentes
+function ESC_fotoColor(c){
+  const g=c.getContext('2d'),im=g.getImageData(0,0,c.width,c.height),p=im.data;
+  const calida=(r,gg,b)=>r>200&&r-b>70&&gg>110&&0.3*r+0.59*gg+0.11*b>165;
+  let n=0;for(let i=0;i<p.length;i+=4)if(calida(p[i],p[i+1],p[i+2]))n++;
+  const k=Math.min(1,0.02/Math.max(1e-6,n/(p.length/4))); // si lo cálido es casi todo (arena, oro), es el color del lugar, no una luz: casi no se toca
+  const m=document.createElement('canvas');m.width=c.width>>2;m.height=c.height>>2;const mg=m.getContext('2d'),mi=mg.createImageData(m.width,m.height);
+  for(let i=0;i<p.length;i+=4){let r=p[i],gg=p[i+1],b=p[i+2];const l=0.3*r+0.59*gg+0.11*b;
+    r=l+(r-l)*1.22;gg=l+(gg-l)*1.22;b=l+(b-l)*1.22;
+    if(calida(p[i],p[i+1],p[i+2])&&k>0.05){r+=14*k;gg+=10*k;b+=2*k; // luz cálida: un poco más fuerte, y anota para el halo
+      const px=(i>>2)%c.width,py=((i>>2)/c.width)|0,j=(((py>>2)*m.width)+(px>>2))*4;mi.data[j]=255;mi.data[j+1]=190;mi.data[j+2]=110;mi.data[j+3]=Math.min(255,mi.data[j+3]+40*k);}
+    p[i]=r<0?0:r>255?255:r;p[i+1]=gg<0?0:gg>255?255:gg;p[i+2]=b<0?0:b>255?255:b;}
+  g.putImageData(im,0,0);
+  {const d=mi.data,w=m.width,h=m.height,a0=new Uint8Array(w*h);for(let j=0;j<w*h;j++)a0[j]=d[j*4+3]>0?1:0;
+   for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const j=y*w+x;if(a0[j]&&a0[j-1]&&a0[j+1]&&a0[j-w]&&a0[j+w]&&a0[j-w-1]&&a0[j-w+1]&&a0[j+w-1]&&a0[j+w+1])d[j*4+3]=0;}}
+  mg.putImageData(mi,0,0);
+  const h=document.createElement('canvas');h.width=m.width>>1;h.height=m.height>>1;const hg=h.getContext('2d');hg.imageSmoothingEnabled=true;hg.drawImage(m,0,0,h.width,h.height);
+  g.save();g.globalCompositeOperation='lighter';g.imageSmoothingEnabled=true;g.globalAlpha=0.28;g.drawImage(h,0,0,c.width,c.height);g.globalAlpha=0.18;g.drawImage(m,0,0,c.width,c.height);g.restore();g.imageSmoothingEnabled=false;
+}
+function ESC_fotoLimpia(theme,x){
+  const lv=LEVELS.find(l=>l&&l.theme===theme);if(!lv)return null;const cam=x??ESC_FOTO_X[theme]??600,k=theme+'|'+cam;
+  let c=ESC_FOTOS.get(k);if(c)return c;
+  c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  const s={ctx,L,camX,camY,VW,VH,ext:ESC.ext},cli=typeof CLI!=='undefined'?CLI:null,h0=cli&&cli.hora,c0=cli&&cli.clima,d=ESC.defs.get(lv);
+  const vivos=d?d.capas.map(q=>q.vivo):[]; // un vivo que falle no tiene que apagarse para el juego
+  const hornos=d?d.capas.map(q=>[q.base,q.fin,q.sucio]):[],spr0=d&&d.sprites; // la foto hornea sus propios lienzos; los del juego vuelven intactos
+  if(d){d.capas.forEach(q=>{q.base=null;q.fin=null;q.sucio=true;});d.sprites=new Map();}ESC.limpio=true;
+  try{ctx=g;L=lv;camX=cam;camY=0;VW=W;VH=H;ESC.amb=null;ESC.ambKey='';if(cli){cli.hora=ESC_FOTO_HORA;cli.clima='despejado';}
+    ESC.ext=d&&d.ambientes&&d.ambientes.limpio?d.ambientes.limpio:null;
+    if(L.drawBG)L.drawBG();
+    g.save();g.translate(-cam,0);try{drawGround();}catch(e){}
+    for(const o of L.decor||[])if(o.x>cam-60&&o.x<cam+W+10)try{drawDecor(o);}catch(e){}
+    try{drawPlatforms();}catch(e){}g.restore();
+  }catch(e){console.warn('escenario: foto limpia',theme,e);}
+  finally{ctx=s.ctx;L=s.L;camX=s.camX;camY=s.camY;VW=s.VW;VH=s.VH;ESC.ext=s.ext;ESC.amb=null;ESC.ambKey='';if(cli){cli.hora=h0;cli.clima=c0;}
+    ESC.limpio=false;if(d){d.capas.forEach((q,i)=>{q.vivo=vivos[i];[q.base,q.fin,q.sucio]=hornos[i];});d.sprites=spr0;}}
+  try{ESC_fotoColor(c);}catch(e){}
+  if(ESC_FOTOS.size>12)ESC_FOTOS.clear();ESC_FOTOS.set(k,c);return c;
+}
+

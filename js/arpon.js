@@ -141,7 +141,7 @@ ON_START.push(()=>{
   if(kind==='Q'){P.weapons.harpoon=2;SFX.pick(); // no cambia el arma: el arpón no sirve para pelear (se elige en la rueda o con GRANADA en simples)
     setBanner(typeof simpleDe==='function'&&simpleDe(P.slot)?'¡ARPÓN! · GRANADA CERCA DE UNA ARGOLLA':'¡ARPÓN! · 2 TIROS · ELEGILO EN LA RUEDA (7)',120);
     parts.push({k:'ring',x:x+5,y:y+5,r:3,max:14,life:12,maxl:12,col:'255,220,150'});return;}
-  if(kind==='Y'){const n=levelIdx+1,nuevo=ENG_guardar(n);SFX.medal();addScore(nuevo?3000:1000,x+5,y);
+  if(kind==='Y'){const n=typeof MIS_num==='function'?MIS_num(levelIdx)||levelIdx+1:levelIdx+1,nuevo=ENG_guardar(n);SFX.medal();addScore(nuevo?3000:1000,x+5,y);
     parts.push({k:'ring',x:x+5,y:y+5,r:3,max:20,life:16,maxl:16,col:'255,220,120'});
     for(let i=0;i<14;i++)parts.push({k:'p',x:x+5,y:y+5,vx:rand(-1.6,1.6),vy:rand(-2.2,-0.4),g:0.06,life:30,maxl:30,size:1,col:i%2?'#fff6c8':'#f3c94a'});
     const tot=ENG_total(),m=ENG_meta();
@@ -209,7 +209,7 @@ function ENG_fila(cx,y,s,marca){
 }
 {const ds0=drawSelect;drawSelect=function(){ds0();
   const n=ENG_total();if(!n)return;
-  ENG_fila(44,6,2.2,selLevel+1); // arriba a la izquierda, al lado del título; marcado el de la misión elegida
+  ENG_fila(44,6,2.2,typeof MIS_num==='function'?MIS_num(selLevel):selLevel+1); // arriba a la izquierda, al lado del título; marcado el de la misión elegida
   if(n>=3){const d=store.get('oxido-chatarra')==='dorada';txt('CHATARRA '+(d?'DORADA':'CLÁSICA')+' (C)',W-5,3,4,d?'#f3c94a':'#aaa','right',false);
     zona(W-80,1,76,9,{clic:()=>{store.set('oxido-chatarra',d?'clasica':'dorada');SFX.swap();}});}};}
 // teclas: en la elección de personaje, con 3 engranajes, C cambia el aspecto de la CHATARRA

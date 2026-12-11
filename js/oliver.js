@@ -33,7 +33,7 @@ ON_STEP.push(()=>{
   if(!OL.on||!OL.st)return;OL.t++;
   const pelea=lock&&lock.a.boss&&bossRef&&!bossRef.gone&&bossRef.hp>0;
   if(OL.st==='cuelga'){
-    if(pelea&&OL.t%420===200){try{CAT_meow();}catch(e){}parts.push({k:'txt',g:'habla',s:'¡MIAU!',x:OL.x,y:OL_jaulaY()-3,life:50,maxl:50});}
+    if(pelea&&OL.t%420===200){try{CAT_meow();}catch(e){}parts.push({k:'txt',g:'habla',s:(typeof TX!=='undefined'&&TX.globos||{}).miau||'¡MIAU!',x:OL.x,y:OL_jaulaY()-3,life:50,maxl:50});}
     if(typeof HIS_villano!=='undefined'&&HIS_villano){OL.st='baja';OL.t=0;} // cayó DON BULÓN
   }else if(OL.st==='baja'){
     if(OL.t>40)OL.largo+=1.4; // un momento después de la caída, baja
@@ -55,7 +55,8 @@ ON_DRAW.push(()=>{
 ON_HUD.push(()=>{
   if(state!=='play'||typeof MC==='undefined'||!MC||!MC.ganada||levelIdx<1||typeof OLI_sentado!=='function'||typeof HIS_GEAR==='undefined')return;
   const llega=HIS_SALE+HIS_VUELO,d=MC.t-llega,cola=d>=0&&d<70&&(d>>3)%2?1:0; // mueve la cola cuando llega el diente
-  ctx.globalAlpha=Math.min(1,MC.t/12);try{OLI_sentado(HIS_GEAR.x-24,HIS_GEAR.y+15,{cola,cara:1});}catch(e){}ctx.globalAlpha=1;
+  ctx.globalAlpha=Math.min(1,MC.t/12);const hielo=typeof MIS_num==='function'&&!MIS_num(levelIdx); /* EL FRIGORÍFICO: a la derecha, mirando el hueco vacío */
+  try{OLI_sentado(HIS_GEAR.x+(hielo?24:-24),HIS_GEAR.y+15,{cola:hielo?0:cola,cara:hielo?-1:1});}catch(e){}ctx.globalAlpha=1;
 });
 
 // ================== 1 · la escena de apertura ==================

@@ -126,7 +126,7 @@ const TEXTOS={es:{
     deADosTeclado:'DE A 2 CON UN TECLADO',deADosTecladoSub:'controles simples',
   },
   personajes:{ // según notas/guion/biblia.md (FACU papá, JOSE mamá, LAUTI hijo, TUERCA robotito)
-    facu:{nombre:'FACU',rol:'El veterano',ayuda:'15 granadas · explotan más'},
+    facu:{nombre:'FACU',rol:'El veterano',ayuda:'9 granadas · explotan más'},
     jose:{nombre:'JOSE',rol:'La rápida',ayuda:'Doble salto · dispara rápido'},
     lauti:{nombre:'LAUTI',rol:'Chico y duro',ayuda:'4 ♥ · escopeta · aguanta un golpe'},
     tuerca:{nombre:'TUERCA',rol:'El robotito',ayuda:'Se prende con 6 engranajes dorados'},
@@ -155,8 +155,16 @@ const TEXTOS={es:{
     liberado:'¡PRISIONERO LIBERADO!',seSuma:'¡UN AMIGO SE SUMA!',perdiste:'¡PERDISTE UN AMIGO!',
     hayGatito:'¡ES OLIVER! PASÁ PARA LIBERARLO',gatitoSeSuma:'¡OLIVER SE SUMA!', // el gato se llama OLIVER (feedback de 2 jugadores, 25 nov)
   },
-  globos:{ // fuente pixel fija: 12 caracteres ideal, 18 máximo. A completar con el Guionista.
-    ayuda:'¡AYUDA!',gracias:'¡GRACIAS!',vamos:'¡VAMOS!',ay:'¡AY!',miau:'¡MIAU!',gol:'¡GOL!',
+  globos:{ // fuente pixel fija 3×5: máx. 18 letras y 72 px por renglón, 2 renglones con '\n'
+    ayuda:'¡AYUDA!', // una sola: eco-armas.js le pone el ícono del arma al lado (EA_GLOBO)
+    // las listas se eligen al azar con txAzar(): así el prisionero no dice siempre lo mismo
+    gracias:['¡GRACIAS!','¡GENIO!','¡TE DEBO\nUNA!','¡QUÉ ALIVIO!'], // al liberarlo (si la misión no tiene frase propia)
+    vamos:['¡VAMOS!','¡ME SUMO!','¡CON VOS!'], // cuando se suma como amigo
+    ay:['¡AY!','¡ME DIERON!'], // cuando perdés al amigo
+    sobra:'¡GRACIAS!', // ya tenés 2 amigos: puntos (eco-armas.js, cartel)
+    miau:'¡MIAU!',gol:'¡GOL!',
+    necesitas:'{arma}\nLIBERÁ PRISIONEROS', // eco-armas.js: al tocar munición de un arma que no tenés. Dice CÓMO conseguirla (Código, 11 dic). Textos: 71 px (tope 72) y sirve para EL y LA; 'TE LA DA UN PRISIONERO' medía 85 px
+    armas:{heavy:'LA AMETRALLADORA',shotgun:'LA ESCOPETA',flame:'EL LANZALLAMAS',rocket:'EL LANZAMISILES'},
   },
   ono:{pum:'¡PUM!',crash:'¡CRASH!',zas:'¡ZAS!',boom:'¡BOOM!',clic:'¡CLIC!',dong:'¡DONG!',error:'ERROR'},
 
@@ -302,6 +310,9 @@ const TEXTOS={es:{
       casero:'Franjas en el piso: viene el sillazo. Salí de ahí.',
       tatu:'Flecha en el piso: viene la embestida. Saltala o subite.',
       custodio:'Sombra en el piso: ahí cae el puño. Alejate y saltá la onda.',
+      // EL FRIGORÍFICO (notas/guion/nivel-hielo.md): provisorios hasta que Mecánicas fije los avisos de cada ataque
+      escarcha:'Pegale al motor de la espalda: cuando falla, Don Escarcha deja de largar frío.',
+      camara:'Cuando LA CÁMARA se abre, sale aire helado: saltalo o alejate.',
     },
     general:{ // la clave es el type del enemigo (consejos.js CONS_TIPO); endo = robots de chatarra; piso = por defecto
       soldier:'Si el soldado levanta el arma, va a tirar: agachate o saltá la bala.',
@@ -313,6 +324,7 @@ const TEXTOS={es:{
       stalker:'Destello amarillo entre las hojas: el cazador va a tirar. Movete, el dardo es lento.',
       endo:'Los robots de chatarra aguantan más: no sueltes el disparo.',
       piso:'Mirá el piso: las marcas y las sombras avisan antes de que pase algo.',
+      deshielo:'El piso se derrite desde la entrada: no te quedes quieto, seguí avanzando.', // EL FRIGORÍFICO: al caer por el deshielo
     },
     metas:{
       record:'Te faltan {n} puntos para tu récord.',
@@ -325,7 +337,7 @@ const TEXTOS={es:{
   },
 
   // ---------- LOGROS (historial.js, reloj.js) ----------
-  // Nombre: chiste corto (ideal 14, máx. 18). Qué hacer: verbo en vos + qué (ideal 32, máx. 40).
+  // Nombre: chiste corto (máx. 18), en 2 renglones de 8 letras: ninguna palabra de más de 8 (casilla de 38 con TEXTO GRANDE; en el celular 9 letras tocan el borde, Pruebas 11 dic). Qué hacer: verbo en vos + qué (ideal 32, máx. 40).
   logros:{
     titulo:'LOGROS',nuevo:'¡LOGRO!',ganado:'Lo ganaste el {fecha}',todavia:'Todavía no',oculto:'???',
     // la clave es el id del logro en el juego (historial.js, reloj.js): TX.logros.lista[a.id] = [nombre, qué hacer, unidad?]
@@ -335,21 +347,22 @@ const TEXTOS={es:{
       villano1:['A LA LONA','Vencé a tu primer villano'],
       bulon:['CHAU, BULÓN','Vencé a Don Bulón en la misión 1'],
       ceniza:['HECHO CENIZAS','Vencé al Sargento Ceniza en la misión 2'],
-      yuyo:['DESMALEZADO','Vencé a Madre Yuyo en la misión 3'],
-      vill4:['A DORMIR, MAJESTAD','Vencé al Rey Polvo en la misión 4'],
+      yuyo:['SIN YUYOS','Vencé a Madre Yuyo en la misión 3'],
+      vill4:['FIN DEL REINADO','Vencé al Rey Polvo en la misión 4'],
       vill5:['SE HIZO LA LUZ','Vencé a Don Niebla en la misión 5'],
       vill6:['FUERA DE SERVICIO','Vencé a Placa Madre en la misión 6'],
       vill7:['CABLES PROLIJOS','Vencé a la Maraña en la misión 7'],
       vill8:['A PASTAR','Vencé a Pisatrueno en la misión 8'],
       vill9:['MUDANZA','Vencé al Casero en la misión 9'],
-      vill10:['QUE VUELVA A GIRAR','Vencé al Custodio en la misión 10'],
+      vill10:['VUELVE A GIRAR','Vencé al Custodio en el Templo Perdido'],
+      frigo:['PUERTA ABIERTA','Vencé a Don Escarcha en el Frigorífico'], // EL FRIGORÍFICO: el id lo elige Código (sin diente)
       intacto:['NI UN RASPÓN','Ganá una misión sin perder ♥'],
       rescate:['NADIE SE QUEDA','Rescatá a todos en una misión'],
       gatito:['SIETE VIDAS','Ganá una misión con OLIVER vivo'], // ícono: '7' en vez de 'M'
-      arsenal:['FERRETERÍA','Usá las 5 armas en una partida'],
+      arsenal:['DE TODO UN POCO','Usá las 5 armas en una partida'],
       cien:['MANO PESADA','Hacé 100 bajas en una partida'],
-      k500:['DESARMADERO','Sumá 500 bajas en total',['baja','bajas']],
-      k2000:['CHATARRERÍA','Sumá 2.000 bajas en total',['baja','bajas']],
+      k500:['A DESARMAR','Sumá 500 bajas en total',['baja','bajas']],
+      k2000:['MONTAÑA DE CHAPA','Sumá 2.000 bajas en total',['baja','bajas']],
       vuelta2:['OTRA VUELTA','Empezá la vuelta 2'],
       vuelta3:['VUELTA Y VUELTA','Empezá la vuelta 3'],
       dupla:['CODO A CODO','Ganá una misión de a 2'],
@@ -359,13 +372,13 @@ const TEXTOS={es:{
       sinavion:['A PULMÓN','Ganá una misión sin llamar al avión'],
       oro:['BAÑADO EN ORO','Llegá a la medalla de ORO en una partida'],
       leyenda:['DE LEYENDA','Llegá a LEYENDA en una partida'],
-      grillo:['CHATARRA FURIOSA','30 bajas con la Chatarra en una partida'],
-      rescatista:['RESCATISTA','Sumá 50 rescates en total',['rescate','rescates']],
-      tres:['TODA LA FAMILIA','Jugá con FACU, JOSE y LAUTI',['personaje','personajes']],
+      grillo:['CHATARRA FURIOSA','Hacé 30 bajas manejando la Chatarra'],
+      rescatista:['MANO AMIGA','Sumá 50 rescates en total',['rescate','rescates']],
+      tres:['TODA LA FAMILIA','Jugá con FACU, JOSE, LAUTI y TUERCA',['personaje','personajes']], // cuenta los 4 de CHARS,
       veterano:['DE LA CASA','Jugá 10 partidas',['partida','partidas']],
       jtOro:['A TIEMPO','Vencé a un villano con medalla de ORO'],
       jtOro5:['RELOJ DE ORO','Sacá 5 medallas de ORO con villanos',['medalla','medallas']],
-      jtRapida:['CONTRARRELOJ','Ganá una misión en menos de 2:00'],
+      jtRapida:['A LAS APURADAS','Ganá una misión en menos de 2:00'],
     },
   },
 
@@ -390,7 +403,7 @@ const TEXTOS={es:{
   // ---------- medallas (medallas.js, reloj.js) ----------
   medallas:{
     nombres:{bronce:'BRONCE',plata:'PLATA',oro:'ORO',platino:'PLATINO',diamante:'DIAMANTE',leyenda:'LEYENDA'},
-    premio:{bronce:'Disparás más rápido',plata:'+1 ♥ máximo',oro:'Escudo y +10 granadas',platino:'Todas las armas pegan ×1,5',
+    premio:{bronce:'Disparás más rápido',plata:'+1 ♥ máximo',oro:'Escudo y +6 granadas',platino:'Todas las armas pegan ×1,5',
       diamante:'+1 ♥ máximo',leyenda:'El escudo se recarga solo'},
     ahoraSos:'¡AHORA SOS DE {medalla}!',ahoraLeyenda:'¡AHORA SOS UNA LEYENDA!',avionGratis:'¡AVIÓN GRATIS!',
     de:'MEDALLA DE {medalla}',ninguna:'SIN MEDALLA TODAVÍA',sinMedalla:'SIN MEDALLA',
@@ -405,7 +418,9 @@ const TEXTOS={es:{
     ['MISIÓN 1 · ZONA ÓXIDO','ZONA ÓXIDO'],['MISIÓN 2 · PUERTO CENIZA','PUERTO CENIZA'],['MISIÓN 3 · PANTANO TÓXICO','PANTANO TÓXICO'],
     ['MISIÓN 4 · ARENAS DEL REY','ARENAS DEL REY'],['MISIÓN 5 · CIUDAD SIN LUNA','CIUDAD SIN LUNA'],['MISIÓN 6 · CIUDAD DE DATOS','CIUDAD DE DATOS'],
     ['MISIÓN 7 · NAVE A LA DERIVA','NAVE A LA DERIVA'],['MISIÓN 8 · VALLE DEL TRUENO','VALLE DEL TRUENO'],
-    ['MISIÓN 9 · CIUDAD EMBRUJADA','CIUDAD EMBRUJADA'],['MISIÓN 10 · TEMPLO PERDIDO','TEMPLO PERDIDO'],
+    ['MISIÓN 9 · CIUDAD EMBRUJADA','CIUDAD EMBRUJADA'],
+    // orden final (11 misiones). Nadie lo lee por índice todavía; LEVELS tiene sus propios nombres
+    ['MISIÓN 10 · EL FRIGORÍFICO','EL FRIGORÍFICO'],['MISIÓN 11 · TEMPLO PERDIDO','TEMPLO PERDIDO'],
   ],
   // avisos propios de cada misión
   enMision:{
@@ -417,12 +432,14 @@ const TEXTOS={es:{
       seAleja:'SE ALEJA…',escuchaste:'¿ESCUCHASTE ESO?',escuchasteSub:'Algo enorme camina por la selva',
       garras:'GARRAS',garrasAyuda:'Cazan de a dos · si se agachan, saltan'},
     m9:{fantasmas:'¡FANTASMAS EN LA CALLE!',brillan:'¡PEGALES CUANDO BRILLAN!'},
+    // m10 = TEMPLO (la clave queda por el código; desde el 11 dic es la misión 11)
     m10:{rueda:'¡UNA RUEDA DENTADA! ¡CORRÉ ▶!',tiembla:'¡TIEMBLA EL TEMPLO!',teAlcanzo:'¡TE ALCANZÓ LA RUEDA!',
       alcanzoA:'¡LA RUEDA ALCANZÓ AL JUGADOR {n}!',limpia:'¡CARRERA LIMPIA! +{n}',trabo:'¡LA RUEDA SE TRABÓ!',
-      terminasteVuelta:'¡TERMINASTE LA VUELTA {n}!',terminaste:'¡TERMINASTE LAS 10 MISIONES!',sigue:'SIGUE LA VUELTA {n} · TODO MÁS DURO'},
+      terminasteVuelta:'¡TERMINASTE LA VUELTA {n}!',terminaste:'¡EL MUNDO VUELVE A GIRAR!',sigue:'SIGUE LA VUELTA {n} · TODO MÁS DURO'},
+    frigorifico:{puerta:'¡LA BANDA ROMPIÓ LA PUERTA!',derrite:'¡EL PISO SE DERRITE! ¡SEGUÍ ▶!',hielo:'PRISIONEROS EN EL HIELO: ¡ROMPELO!'},
   },
 
-  // ---------- jefes: nombre y avisos (a completar con el Guionista) ----------
+  // ---------- jefes: nombre y avisos en cartel (máx. 36 letras: entra con TEXTO GRANDE). Lo que dicen está en TX.historia ----------
   jefes:{
     escarabajo:{nombre:'ESCARABAJO DE ÓXIDO'},bulon:{nombre:'DON BULÓN'},
     libelula:{nombre:'LIBÉLULA DE HIERRO',sinCombustible:'¡SE QUEDÓ SIN COMBUSTIBLE!'},
@@ -436,18 +453,21 @@ const TEXTOS={es:{
     niebla:{nombre:'DON NIEBLA',sombra:'¡UNA SOMBRA ENTRE LAS NUBES!',apago:'¡DON NIEBLA APAGÓ EL REFLECTOR!',
       globo:'¡SE LE PINCHÓ EL GLOBO!',volvio:'¡VOLVIÓ EL REFLECTOR Y LO MARCA!'},
     moscardon:{nombre:'MOSCARDÓN'},
-    placa:{nombre:'PLACA MADRE',prende:'¡SE PRENDE EL SISTEMA!',caido:'¡SISTEMA CAÍDO!',copia:'¡SE COPIÓ! UNA SOLA ES LA REAL'},
+    placa:{nombre:'PLACA MADRE',prende:'¡SE PRENDE EL SISTEMA!',caido:'¡SISTEMA CAÍDO!',copia:'¡SE COPIÓ! UNA SOLA ES LA REAL',copiaGlobo:'¡COPIA!\n¡COPIA!'}, // copiaGlobo: globo de la villana al copiarse (guion M6, opcional),
     remendon:{nombre:'EL REMENDÓN',descontrola:'¡EL REMENDÓN SE DESCONTROLA!',ducto:'¡VIENEN POR EL DUCTO!'},
     marana:{nombre:'LA MARAÑA',crece:'¡ALGO CRECE EN EL REACTOR!',apaga:'¡LA MARAÑA SE APAGA!',despierta:'¡LA MARAÑA SE DESPIERTA!',
       raspadores:'¡RASPADORES EN EL DUCTO!'},
     topador:{nombre:'TOPADOR',enfurece:'¡EL TOPADOR SE ENFURECE!'},
     pisatrueno:{nombre:'PISATRUENO',tiembla:'¡LA TIERRA TIEMBLA!',cayo:'¡CAYÓ EL GIGANTE!',placas:'¡SE LE CAEN LAS PLACAS!'},
     lumbrera:{nombre:'LA LUMBRERA',enciende:'¡LA LUMBRERA SE ENCIENDE!'},
-    casero:{nombre:'EL CASERO',mansion:'¡LA MANSIÓN SE DESPIERTA!',desarma:'¡EL CASERO SE DESARMA!',paciencia:'¡EL CASERO PIERDE LA PACIENCIA!',
+    casero:{nombre:'EL CASERO',mansion:'¡LA MANSIÓN SE DESPIERTA!',desarma:'¡EL CASERO SE DESARMA PARA SIEMPRE!',paciencia:'¡EL CASERO PIERDE LA PACIENCIA!',
       paredes:'¡SE METE EN LAS PAREDES!'},
     tatu:{nombre:'EL TATÚ CAVADOR',cava:'¡ALGO CAVA BAJO EL PISO!',saqueador:'¡EL SAQUEADOR SALE CORRIENDO!',recalienta:'¡EL TATÚ RECALIENTA!'},
     custodio:{nombre:'EL CUSTODIO',altar:'¡EL ALTAR SE MUEVE!',apaga:'¡EL CUSTODIO SE APAGA!',enciende:'¡EL CUSTODIO SE ENCIENDE!',
       desarma:'¡EL CUSTODIO SE DESARMA!',esquiva:'¡AGACHATE O SUBITE!'},
+    // EL FRIGORÍFICO
+    camara:{nombre:'LA CÁMARA',abre:'¡SE ABRE LA CÁMARA!'},
+    escarcha:{nombre:'DON ESCARCHA',motor:'¡EL MOTOR FALLA!',deshielo:'¡SE DESCONGELA MÁS RÁPIDO!',descongela:'¡SE DESCONGELA TODO!'},
   },
 
   // ---------- historia "EL ENGRANAJE DORADO" (guion: notas/guion/) ----------
@@ -522,7 +542,7 @@ const TEXTOS={es:{
         g3:{facu:'¡ABAJO,\nROPERO!',jose:'¡EL ROPERO\nDE LA TÍA!',lauti:'¡JUEGA DE\nLOCAL, EH!',tuerca:'¡BIP!'},
         entrada:'¡NO SE TOCAN\nMIS COSAS!',pierde:'QUÉ SUEÑO\nQUE TENGO...',
       },
-      { // M10 · TEMPLO PERDIDO (final)
+      { // TEMPLO PERDIDO (final): índice 9 acá; orden-misiones.js lo corre a 10 cuando entra EL FRIGORÍFICO
         prisionero:'¡VAN POR\nEL EJE!',
         g1:{facu:'¿A MÍ? ¿UN\nPRECIO?',jose:'¡ME PUSO\nPRECIO!',lauti:'¡NO ME\nVENDO!',tuerca:'¡BIP!'},
         g2:{facu:'¡ARRIBA!\nDESPACITO.',jose:'ROBADO,\nPERO NUESTRO.',lauti:'¡SUBE EL\nASCENSOR!',tuerca:'¡BIP BIP!'},
@@ -531,11 +551,23 @@ const TEXTOS={es:{
         tatuEntrada:'¡LOS LLEVO\nA TODOS!',tatuPierde:'¡CERRADO\nPOR HOY!',liquidacion:'¡LIQUIDACIÓN!',
       },
     ],
+    // EL FRIGORÍFICO = misión 10 (nivel-hielo.md). Va aparte: orden-misiones.js lo pone en TX.historia.misiones[9] y corre el templo a [10]
+    frigorifico:{
+      parlante:'¡CERRÁ, QUE\nSE VA EL FRÍO!', // DON ESCARCHA por el parlante cuando el camión rompe la puerta (globo de grito)
+      prisionero:'¡NOS GUARDARON\nCON LOS POLLOS!',
+      congelado:'¡ROMPÉ EL\nHIELO!', // en vez de ¡AYUDA! en los bloques de hielo (dice qué hacer)
+      gracias:['¡BRRR! ¡GRACIAS!','¡QUÉ FRÍO,\nPOR FAVOR!','¡AL FIN,\nCALORCITO!'], // al romper el bloque (txAzar)
+      g1:{facu:'ESO NO SE\nARREGLA.',jose:'¡RÁPIDO, QUE\nSE DERRITE!',lauti:'¡SE PONE\nCALIENTE!',tuerca:'¿BIP?'},
+      g2:{facu:'¡QUE NO\nPATINE!',jose:'¡A TODA\nMÁQUINA!',lauti:'¡A LA\nPISTA!',tuerca:'¡BIP!'},
+      g3:{facu:'¡QUIETO,\nOSITO!',jose:'¡LA HELADERA\nCON PELO!',lauti:'¡CANCHA\nCONGELADA!',tuerca:'¡BIIIP!'},
+      entrada:'¡ACÁ MANDA\nEL FRÍO!',pierde:'¡ACHÍS!', // DON ESCARCHA
+      camaraEntrada:'¡FSSSSH!',camaraPierde:'¡CLONC!', // LA CÁMARA, jefe chico (no habla: suena)
+    },
     final:{
       tasador:'¿Y SI LO\nHABLAMOS?',
       ultimoDiente:{facu:'ESTO SE\nARREGLA.',jose:'LISTO.\nA CASA.',lauti:'¡GOOOL!',tuerca:'♥'},
       clic:'¡CLIC!',clicClac:'¡CLIC-CLAC!',
-      faltanPinones:'MISIÓN SECRETA 11 · TE FALTAN {n}', // letra normal (no globo)
+      faltanPinones:'MISIÓN SECRETA · TE FALTAN {n}', // letra normal (no globo)
     },
   },
 
@@ -585,4 +617,5 @@ function txNum(n){return typeof n==='number'?n.toLocaleString(IDIOMA==='es'?'es-
 // rellena {huecos}; si falta un dato, deja el hueco a la vista para que se note en las pruebas
 function tx(s,d){return String(s).replace(/\{(\w+)\}/g,(m,k)=>d&&d[k]!==undefined&&d[k]!==null?txNum(d[k]):m);}
 // "1 BAJA" / "3 BAJAS"
+function txAzar(v){return Array.isArray(v)?v[Math.floor(Math.random()*v.length)]:v;} // listas de globos: una al azar
 function txPl(n,uno,varios){return txNum(n)+' '+(n===1?uno:varios);}

@@ -185,11 +185,11 @@ const def={
         for(let i=0;i<6;i++){P.R(s,40+i,18-i*2,34,2,ink);P.R(s,41+i,19-i*2,32,1,'#3b4a6d');}
         P.R(s,40,20,36,10,'#544a35');
         // cajones abiertos con luz dorada adentro
-        P.R(s,22,8,12,9,ink);P.R(s,23,9,10,7,'#664231');P.R(s,24,10,8,2,'#ffd070');P.R(s,50,4,11,9,ink);P.R(s,51,5,9,7,'#664231');P.R(s,52,6,7,1,'#c8a050');
+        if(!ESC.limpio){P.R(s,22,8,12,9,ink);P.R(s,23,9,10,7,'#664231');P.R(s,24,10,8,2,'#ffd070');P.R(s,50,4,11,9,ink);P.R(s,51,5,9,7,'#664231');P.R(s,52,6,7,1,'#c8a050');
         ESC_H.etiqueta(s,36,10);ESC_H.etiqueta(s,64,14);
         // la etiqueta con 3 dibujitos: pirámide, luna tachada, pantalla
         P.R(s,4,20,15,8,ink);P.R(s,5,21,13,6,'#e8d8b0');P.R(s,6,24,1,1,ink);P.R(s,7,23,1,2,ink);P.R(s,8,24,1,1,ink);
-        P.R(s,10,22,2,3,ink);P.R(s,9,25,4,1,'#a03a2a');P.R(s,14,22,3,3,ink);P.R(s,15,23,1,1,'#7ad0ff');P.R(s,11,18,1,2,ink);},-6,-28);
+        P.R(s,10,22,2,3,ink);P.R(s,9,25,4,1,'#a03a2a');P.R(s,14,22,3,3,ink);P.R(s,15,23,1,1,'#7ad0ff');P.R(s,11,18,1,2,ink);}},-6,-28);
       return true;
     case 'maceta':return true; // la maceta ES MADRE YUYO después de perder: durante la misión no se ve; va en la caminata (historia.js, Guion)
       ESC_sombraContacto(d,x+6,12,g,0.55);

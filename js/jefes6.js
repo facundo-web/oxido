@@ -213,7 +213,7 @@ function J6_cara(x,y,w,h,carga,fake,fl,b){
 function J6_updPlaca(b){
   b.t++;b.mt++;if(b.flash>0)b.flash--;const A=b.A;
   if(b.state==='enter'){
-    if(b.t===1){setBanner('¡SE PRENDE EL SISTEMA!',100);playMusic(typeof SONGS!=='undefined'&&SONGS.placa?'placa':'boss');}
+    if(b.t===1){setBanner(TX.jefes.placa.prende,100);playMusic(typeof SONGS!=='undefined'&&SONGS.placa?'placa':'boss');}
     b.on=Math.min(8,Math.floor(b.t/10));if(b.t%10===0&&b.on<8)J6_sfx('m6prende');
     if(b.t%20===0)shake=Math.max(shake,1.5);
     if(b.t>=90){b.state='intro';b.t=0;b.hp=0;}
@@ -223,7 +223,7 @@ function J6_updPlaca(b){
     if(b.t>=dur){b.hp=b.max;b.state='fight';b.mt=0;b.cd=50;}
     return;}
   if(b.state==='dying'){
-    if(b.t===1){setBanner('¡SISTEMA CAÍDO!',110);J6_sfx('m6copia');}
+    if(b.t===1){setBanner(TX.jefes.placa.caido,110);J6_sfx('m6copia');}
     if(b.t%5===0)explodeFx(b.cx+rand(-16,16),GROUND-rand(6,66),rand(7,14));
     if(b.t%8===0){M6.glitch=Math.max(M6.glitch,6);J6_chispas(b.cx+rand(-18,18),GROUND-rand(10,70),5);}
     for(const h of b.heads){h.vy=(h.vy||0)+0.12;h.dy=(h.dy||0)+h.vy;}
@@ -232,9 +232,10 @@ function J6_updPlaca(b){
     if(b.t>=190)bossDone(b);
     return;}
   if(b.state==='split'){ // se copia: la cara sale en tres pantallas (no se le puede pegar)
-    if(b.t===1){setBanner('¡SE COPIÓ! UNA SOLA ES LA REAL',120);J6_sfx('m6copia');eproj.length=0;M6.glitch=12;
+    if(b.t===1){setBanner(TX.jefes.placa.copia,120);J6_sfx('m6copia');eproj.length=0;M6.glitch=12;
       b.heads=[0,1,2].map(i=>({slot:i,from:undefined,hitT:0}));b.real=(Math.random()*3)|0;}
     if(b.t%6===0)J6_chispas(b.cx,GROUND-50,3);
+    if(b.t===100&&typeof HIS_dice==='function'&&TX.jefes.placa.copiaGlobo){const r=J6_headPos(b,b.real);HIS_dice(TX.jefes.placa.copiaGlobo,r.x,r.y-12,120,true);} // la villana grita sobre la real (Textos)
     if(b.t>=100){b.state='fight';b.phase=1;b.mt=0;b.cd=60;b.nextMix=330;J6_box(b);}
     return;}
   // --- pelea ---
@@ -328,4 +329,4 @@ function J6_pantallaFlota(x,y,fake,warn,b,hitT,fl){
 }
 
 // ===== registro en BOSSES (sin índice fijo: el de esta misión) =====
-{const idx=LEVELS.push(M6_LVL)-1;BOSSES[idx]={mini:{name:'MOSCARDÓN',make:J6_mkDron},villain:{name:'PLACA MADRE',make:J6_mkPlaca,g:'P',col:'#3ad8ff'}};}
+{const idx=LEVELS.push(M6_LVL)-1;BOSSES[idx]={mini:{name:TX.jefes.moscardon.nombre,make:J6_mkDron},villain:{name:TX.jefes.placa.nombre,make:J6_mkPlaca,g:'P',col:'#3ad8ff'}};}

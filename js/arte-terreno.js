@@ -30,6 +30,8 @@
 //   clara que corren con la marea a 3 velocidades, burbujas de 2 px que suben y se corren, algas del fondo en tramos de
 //   2 px que se inclinan para donde arrastra, y basura suelta (lata, botella) que se va dando vueltas de a 90°. Aviso: las
 //   estelas se acortan y pasan a ámbar, y las algas se enderezan.  z: {x0, x1, sup, y (fondo), dir, fase, aviso}
+// · M8 · BARRANCO (barranco): paredes de tierra irregulares con raíces, pasto en el borde, oscuro en escalones, colchón
+//   de hojas en el primero; lianas de píxel con hojas y un nudo en la punta.  z: {x0, x1, y, seguro, lianas[{ax, ay, L, ang, quien}]}
 const TRA_red=()=>typeof MOV_reducido==='function'&&MOV_reducido();
 const TRA_C={tinta:'#17141f',canal:'#1a1240',borde:'#241a5a',riel:'#4a3a8a',rielL:'#6a5aaa',rod:'#5a4a8a',rodL:'#8a7ac0',eje:'#120c2c',
   dato:'#ff5ad0',datoL:'#ffc0ec',datoD:'#8a2a78',amb:'#ffb43a',ambL:'#ffe0a0',ambD:'#6a4a1a',ambM:'#c07a20',mota:'255,150,230'};
@@ -216,6 +218,44 @@ function TRA_corriente(z){
     ctx.fillStyle=TRA_C.tinta;ctx.fillRect(X-1,Y-1,ww+2,hh+2);ctx.fillStyle=i?TRA_M.bot:TRA_M.lata;ctx.fillRect(X,Y,ww,hh);ctx.fillStyle=i?TRA_M.botL:TRA_M.lataL;ctx.fillRect(X,Y,ww,1);}
   ctx.restore();
 }
+// ---------- M8 · barranco con lianas ----------
+// El hueco: paredes de tierra de borde irregular (fijo por x) con raíces que cuelgan, el pasto que asoma en el borde, y
+// oscuro en escalones hacia abajo; en el primero (z.seguro), un colchón de hojas en el fondo. Las lianas: tallo de 2 px
+// con tinta que sigue la curva del respaldo (desde arriba de la pantalla hasta TR_punta), hojas alternadas cada 7 px y
+// la punta, un nudo de 3 × 3 para agarrarse (con alguien colgado, verde claro y una hoja que se suelta).
+const TRA_B={hueco:['#16200f','#0f170b','#0a1008','#070a06'],tierra:'#3a2a1a',tierraL:'#5a4028',raiz:'#4a3420',pasto:'#4a7a2a',pastoL:'#6a9a3a',
+  liana:'#3e6a24',lianaL:'#5a8a32',hoja:'#4a7a2a',hojaL:'#7aaa4a',nudo:'#8aba4a',nudoC:'#c8e070',colchon:'#4a6a2a',colchonL:'#6a8a3a'};
+const TRA_hb=n=>{n=Math.imul(n|0,2654435761)>>>0;return((n^(n>>>15))%1000)/1000;};
+function TRA_barranco(z){
+  const x0=Math.round(z.x0),x1=Math.round(z.x1),G=Math.round(z.y),w=x1-x0,fondo=G+40;
+  // el hueco, oscuro en escalones de 6 px
+  for(let i=0;i<4;i++){ctx.fillStyle=TRA_B.hueco[i];ctx.fillRect(x0,G+i*6,w,i<3?6:fondo-G);}
+  // las paredes: tierra de borde irregular, con una línea de luz y raíces
+  for(let y=0;y<30;y++){const a=2+Math.round(TRA_hb(x0*7+y)*3+(y%5===0?1:0)),b=2+Math.round(TRA_hb(x1*13+y)*3+(y%7===0?1:0));
+    ctx.fillStyle=TRA_B.tierra;ctx.fillRect(x0,G+y,a,1);ctx.fillRect(x1-b,G+y,b,1);
+    ctx.fillStyle=TRA_B.tierraL;if(y<20){ctx.fillRect(x0+a-1,G+y,1,1);}ctx.fillStyle=TRA_C.tinta;ctx.fillRect(x0+a,G+y,1,1);ctx.fillRect(x1-b-1,G+y,1,1);}
+  for(const[rx,l,lado]of[[x0+4,7,1],[x0+3,12,1],[x1-5,9,-1],[x1-4,5,-1]]){for(let k=0;k<l;k++){ctx.fillStyle=TRA_B.raiz;ctx.fillRect(rx+(lado*Math.floor(k/4)),G+2+k,1,1);}}
+  // el pasto que asoma en los dos bordes (mechones de 2 px que cuelgan un poco)
+  for(const[bx,d]of[[x0-4,1],[x1-1,-1]]){ctx.fillStyle=TRA_C.tinta;ctx.fillRect(bx-1,G-2,7,4);
+    ctx.fillStyle=TRA_B.pasto;ctx.fillRect(bx,G-1,5,2);ctx.fillStyle=TRA_B.pastoL;ctx.fillRect(bx,G-1,5,1);ctx.fillStyle=TRA_B.pasto;ctx.fillRect(bx+(d>0?4:0),G+1,2,2);}
+  // el colchón de hojas del primero
+  if(z.seguro){const y=G+13; /* el piso está en 156 de 180: más abajo no se ve */ctx.fillStyle=TRA_B.colchon;ctx.fillRect(x0+3,y,w-6,4);
+    for(let x=x0+4;x<x1-5;x+=5){ctx.fillStyle=TRA_B.colchonL;ctx.fillRect(x,y-1+((x>>2)%2),3,2);}}
+  // las lianas
+  for(const l of z.lianas){const pt=TR_punta(l),mx=(l.ax+pt.x)/2+Math.sin(l.ang)*6,my=(l.ay+pt.y)/2,P=[];
+    for(let y=l.ay-34;y<l.ay;y++)P.push([l.ax,y]);                                           // el tramo de arriba, recto
+    const n=Math.max(8,Math.ceil(l.L));for(let i=0;i<=n;i++){const t=i/n,u=1-t;P.push([u*u*l.ax+2*u*t*mx+t*t*pt.x,u*u*l.ay+2*u*t*my+t*t*pt.y]);}
+    const R=P.map(([a,b])=>[Math.round(a),Math.round(b)]);
+    ctx.fillStyle=TRA_C.tinta;for(const[a,b]of R)ctx.fillRect(a-1,b-1,4,3);
+    R.forEach(([a,b],i)=>{ctx.fillStyle=i%9<5?TRA_B.liana:TRA_B.lianaL;ctx.fillRect(a,b,2,1);});
+    // hojas alternadas cada 7 px (de 3 × 2, con tinta)
+    for(let i=10,k=0;i<R.length-6;i+=7,k++){const[a,b]=R[i],d=k%2?1:-1,hx=d>0?a+2:a-3;
+      ctx.fillStyle=TRA_C.tinta;ctx.fillRect(hx-1,b-1,5,4);ctx.fillStyle=TRA_B.hoja;ctx.fillRect(hx,b,3,2);ctx.fillStyle=TRA_B.hojaL;ctx.fillRect(hx+(d>0?0:1),b,2,1);}
+    // la punta: un nudo de 3 × 3
+    const px=Math.round(pt.x)-1,py=Math.round(pt.y)-1;ctx.fillStyle=TRA_C.tinta;ctx.fillRect(px-1,py-1,5,5);
+    ctx.fillStyle=l.quien?TRA_B.nudoC:TRA_B.nudo;ctx.fillRect(px,py,3,3);ctx.fillStyle=TRA_B.liana;ctx.fillRect(px+1,py+1,1,1);
+    if(l.quien&&!TRA_red()){const f=(T%40)/40;ctx.fillStyle=TRA_B.hojaL;ctx.fillRect(px+3+Math.round(f*4),py+2+Math.round(f*14),2,1);}} // una hoja que se suelta
+}
 const TR_ARTE={
   cinta(z){
     const x0=Math.round(z.x0),x1=Math.round(z.x1),y=Math.round(z.y),w=x1-x0,dir=z.dir>0?1:-1;
@@ -249,7 +289,8 @@ const TR_ARTE={
   aceite(z){TRA_aceite(z);},
   vapor(z){TRA_vapor(z);},
   luz(z){TRA_luz(z);},
-  corriente(z){TRA_corriente(z);}
+  corriente(z){TRA_corriente(z);},
+  barranco(z){TRA_barranco(z);}
 };
 
 // ---------- M1 · aceite: señal más clara ANTES de pisarlo (feedback de 2 jugadores, 25 nov; lo sumó Código: nota para Arte) ----------

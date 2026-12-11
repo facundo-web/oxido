@@ -34,7 +34,7 @@ function J10_updTatu(b){
   const A=b.A,pc=M10_pc(),ph2=b.hp<b.max*0.5,cx=b.x+b.w/2;
   if(b.state==='enter'){ // retumba bajo el piso y salta afuera rompiendo las baldosas
     if(b.t<56){shake=Math.max(shake,0.6+b.t/40);if(b.t%5===0)dust(A+252+rand(-16,16),GROUND,2);if(b.t%18===1)J10_sfx('m10Temblor');
-      if(b.t===1)setBanner('¡ALGO CAVA BAJO EL PISO!',90);return;}
+      if(b.t===1)setBanner(TX.jefes.tatu.cava,90);return;}
     if(b.t===56){b.y=GROUND-4;b.vy=-5;J10_sfx('m10Derrumbe');shake=6;J10_chips(cx,GROUND-2,16);dust(cx,GROUND,10);}
     b.vy+=0.3;b.y+=b.vy;b.tilt=-0.3*Math.sign(b.vy)*b.face;
     if(b.y>=GROUND-b.h&&b.vy>0){b.y=GROUND-b.h;b.tilt=0;b.state='intro';b.t=0;b.hp=0;shake=4;dust(cx,GROUND,8);J10_sfx('m10Motor');}
@@ -44,10 +44,10 @@ function J10_updTatu(b){
     b.drill*=0.95;b.shovel*=0.95;b.y=GROUND-b.h;
     if(b.t%7===0)explodeFx(b.x+rand(4,b.w-4),b.y+rand(0,b.h),rand(7,12));
     if(b.t%3===0)parts.push({k:'smoke',col:'50,40,36',x:b.x+b.w/2-b.face*20,y:b.y-6,vx:rand(-0.3,0.3),vy:rand(-1,-0.4),life:40,maxl:40,size:rand(2,3.5)});
-    if(b.t===60){J10_sfx('m10Grito');setBanner('¡EL SAQUEADOR SALE CORRIENDO!',80);}
+    if(b.t===60){J10_sfx('m10Grito');setBanner(TX.jefes.tatu.saqueador,80);}
     if(b.t>=130)bossDone(b);
     return;}
-  if(ph2&&!b.rage){b.rage=true;setBanner('¡EL TATÚ RECALIENTA!',80);J10_sfx('m10Motor');shake=Math.max(shake,4);}
+  if(ph2&&!b.rage){b.rage=true;setBanner(TX.jefes.tatu.recalienta,80);J10_sfx('m10Motor');shake=Math.max(shake,4);}
   if(T%3===0&&(ph2||b.mode==='cargaT'))parts.push({k:'smoke',col:ph2?'40,34,30':'70,64,58',x:b.x+b.w/2-b.face*20,y:b.y-10,vx:-b.face*0.3+rand(-0.2,0.2),vy:rand(-0.9,-0.4),life:30,maxl:30,size:rand(1.4,2.6)});
   if(T%24===0&&b.mode!=='bajo')J10_sfx('m10Motor');
   b.shovel*=b.mode==='palaT'?1:0.9;
@@ -222,7 +222,7 @@ function J10_updCust(b){
   J10_updFists(b);
   if(b.phase===2)J10_updOrb(b);
   if(b.state==='enter'){ // los bloques vuelan a su lugar
-    if(b.t===1){setBanner('¡EL ALTAR SE MUEVE!',100);J10_sfx('m10Temblor');}
+    if(b.t===1){setBanner(TX.jefes.custodio.altar,100);J10_sfx('m10Temblor');}
     shake=Math.max(shake,0.8);
     if(b.t%10===0&&b.t<=J10_PARTS.length*10)J10_sfx('m10Ensamble');
     if(b.t>=J10_PARTS.length*10+30){b.state='intro';b.t=0;b.hp=0;}
@@ -244,7 +244,7 @@ function J10_updCust(b){
     if(b.t>=90){b.state='fight';b.mt=0;b.cd=40;b.mode='idle';b.seq=0;}
     J10_setBox(b);return;}
   if(b.state==='dying'){
-    if(b.t===1){setBanner('¡EL CUSTODIO SE APAGA!',120);J10_sfx('m10Voz');b.rain=[];b.beam=null;}
+    if(b.t===1){setBanner(TX.jefes.custodio.apaga,120);J10_sfx('m10Voz');b.rain=[];b.beam=null;}
     b.glow=Math.max(0,1-b.t/160);b.kneel=Math.min(1,b.kneel+0.02);
     if(b.t%7===0)explodeFx(b.cx+rand(-24,24),GROUND-rand(6,80),rand(7,14));
     if(b.t%4===0)J10_chips(b.cx+rand(-20,20),GROUND-rand(10,70),2,['#e8b84a','#ffd27a','#6a6252']);
@@ -256,8 +256,8 @@ function J10_updCust(b){
   const fr=b.hp/b.max;
   if(b.phase<2&&fr<J10_PH[b.phase]){
     b.phase++;b.state='trans';b.t=0;b.mode='idle';b.beam=null;b.kneel=0;for(const f of b.fists)if(f.st!=='rest')f.st='back';
-    if(b.phase===1){setBanner('¡EL CUSTODIO SE ENCIENDE!',100);J10_sfx('m10Crash');shake=7;J10_chips(b.cx,GROUND-50,24,['#6a6252','#8a8070','#4a4438']);}
-    else{setBanner('¡EL CUSTODIO SE DESARMA!',100);shake=8;b.core={x:b.cx,y:GROUND-42};}
+    if(b.phase===1){setBanner(TX.jefes.custodio.enciende,100);J10_sfx('m10Crash');shake=7;J10_chips(b.cx,GROUND-50,24,['#6a6252','#8a8070','#4a4438']);}
+    else{setBanner(TX.jefes.custodio.desarma,100);shake=8;b.core={x:b.cx,y:GROUND-42};}
     J10_setBox(b);return;}
   b.stomp*=0.85;
   switch(b.mode){
@@ -269,7 +269,7 @@ function J10_updCust(b){
       const a=S[b.seq++%S.length];b.mt=0;
       if(a==='puno'){const f=b.fists.find(f=>f.st==='rest');if(f){J10_launchFist(b,f);b.mode='puno';}else b.cd=10;}
       else if(a==='lluvia'){b.mode='lluviaT';}
-      else if(a==='rayo'){b.mode='rayoT';J10_sfx('m10Rayo');if(b.told<1){b.told=1;setBanner('¡AGACHATE O SUBITE!',90);}}
+      else if(a==='rayo'){b.mode='rayoT';J10_sfx('m10Rayo');if(b.told<1){b.told=1;setBanner(TX.jefes.custodio.esquiva,90);}}
       else if(a==='vuelo'){const o=b.orb.find(o=>o.st==='orb');if(o){J10_aimOrb(b,o);if(b.hp<b.max*0.18){const o2=b.orb.find(q=>q.st==='orb');if(o2){J10_aimOrb(b,o2);o2.t=-18;}}b.mode='vuelo';}else b.cd=10;}
     }
     break;
@@ -450,4 +450,4 @@ function J10_drawRubble(A){
 }
 
 // ===== registro en BOSSES (sin índice fijo: el de la misión) =====
-BOSSES[M10_IDX]={mini:{name:'EL TATÚ CAVADOR',make:J10_mkTatu},villain:{name:'EL CUSTODIO',make:J10_mkCust,g:'★',col:'#e8b84a'}};
+BOSSES[M10_IDX]={mini:{name:TX.jefes.tatu.nombre,make:J10_mkTatu},villain:{name:TX.jefes.custodio.nombre,make:J10_mkCust,g:'★',col:'#e8b84a'}};

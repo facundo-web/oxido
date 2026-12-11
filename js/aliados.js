@@ -11,15 +11,15 @@ function freePris(pr){
   for(let i=0;i<6;i++)parts.push({k:'p',x:pr.x+5,y:pr.y+8,vx:rand(-1.5,1.5),vy:rand(-2,-0.5),g:0.15,life:rand(20,30),maxl:30,size:1,col:'#b08a4a'});
   pr.join=pr.kind==='ally'&&allies.length+prisoners.filter(o=>o.join&&o.state==='freed').length<MAX_ALLIES;
   emit('rescue',{kind:pr.join?'ally':'prisoner'});
-  if(pr.join){setBanner('¡UN AMIGO SE SUMA!',70);parts.push({k:'txt',g:'habla',s:typeof HIS_prisionero==='function'?HIS_prisionero('¡VAMOS!'):'¡VAMOS!',x:pr.x+5,y:pr.y-2,life:50,maxl:50});}
+  if(pr.join){setBanner('¡UN AMIGO SE SUMA!',70);parts.push({k:'txt',g:'habla',s:typeof HIS_prisionero==='function'?HIS_prisionero(txAzar((typeof TX!=='undefined'&&TX.globos||{}).vamos||'¡VAMOS!')):'¡VAMOS!',x:pr.x+5,y:pr.y-2,life:50,maxl:50});}
   else{const k=pick(['H','S','F','R','G','E','+','A']);pickups.push({kind:k,x:pr.x,y:pr.y-4,w:10,h:10,vy:-3,life:900});
-    setBanner('¡PRISIONERO LIBERADO!',60);parts.push({k:'txt',g:'habla',s:typeof HIS_prisionero==='function'?HIS_prisionero('¡GRACIAS!'):'¡GRACIAS!',x:pr.x+5,y:pr.y-2,life:50,maxl:50});}
+    setBanner('¡PRISIONERO LIBERADO!',60);parts.push({k:'txt',g:'habla',s:typeof HIS_prisionero==='function'?HIS_prisionero(txAzar((typeof TX!=='undefined'&&TX.globos||{}).gracias||'¡GRACIAS!')):'¡GRACIAS!',x:pr.x+5,y:pr.y-2,life:50,maxl:50});}
 }
 function updPrisoners(){
   for(const pr of prisoners){
     pr.t++;
     if(pr.state==='tied'){
-      if(!prisHint&&onScreen(pr,-20)){prisHint=true;setBanner('¡PRISIONERO! PASÁ POR DELANTE PARA LIBERARLO',110);}
+      if(!prisHint&&onScreen(pr,-20)){prisHint=true;setBanner(L.theme==='frigorifico'&&typeof TX!=='undefined'&&TX.enMision&&TX.enMision.frigorifico&&TX.enMision.frigorifico.hielo||'¡PRISIONERO! PASÁ POR DELANTE PARA LIBERARLO',110);}
       if(touchAny(pr))freePris(pr);
     }else if(pr.state==='freed'){
       if(pr.t>=45){if(pr.join){const a=mkAlly(pr.x,pr.y-4);a.onGround=true;allies.push(a);pr.gone=true;}else pr.state='leave';}
@@ -29,7 +29,7 @@ function updPrisoners(){
 }
 function killAlly(a){
   if(a.gone)return;a.gone=true;corpse(SPR.a,a.x,a.y,a.face);tone('sawtooth',400,90,0.25,0.05);
-  parts.push({k:'txt',g:'grito',s:'¡AY!',x:a.x+4,y:a.y-1,life:40,maxl:40});setBanner('¡PERDISTE UN AMIGO!',60);
+  parts.push({k:'txt',g:'grito',s:txAzar((typeof TX!=='undefined'&&TX.globos||{}).ay||'¡AY!'),x:a.x+4,y:a.y-1,life:40,maxl:40});setBanner('¡PERDISTE UN AMIGO!',60);
 }
 function updAllies(){
   allies.forEach((a,i)=>{
@@ -64,7 +64,7 @@ function drawPrisoner(pr){
     if(typeof RS_atado==='function')RS_atado(x,y);else{ctx.fillStyle='#b08a4a';ctx.fillRect(x,y+7,10,1);ctx.fillRect(x+1,y+10,9,1);} // soga, esposas, lianas, vendas o cadena (rescate.js)
     // globo de grito (globos.js)
     // un pop al acercarse y queda a tamaño completo mientras estés cerca
-    if(pr.glT0!==undefined)globo('¡AYUDA!',x+5,y-3,{grito:true,t:T-pr.glT0}); // desde cuándo se ve: globos.js (en cada paso)
+    if(pr.glT0!==undefined&&!(typeof HIS_M6!=='undefined'&&HIS_M6.on)&&!winT&&!(typeof MC!=='undefined'&&MC&&MC.ganada))globo(pr.fri>0&&typeof HIS_mision==='function'&&(HIS_mision()||{}).congelado||(typeof TX!=='undefined'&&TX.globos||{}).ayuda||'¡AYUDA!',x+5,y-3,{grito:true,t:T-pr.glT0}); // desde cuándo se ve: globos.js (en cada paso)
   }else if(pr.state==='freed'){
     if(pr.t<20){const up=-Math.sin(pr.t/20*Math.PI)*8;ctx.drawImage(SPR.a.jump[0],q(x-2),q(y-4+up));}
     else{

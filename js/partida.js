@@ -270,7 +270,7 @@ ON_HUD.push(()=>{
   if(PC_cartel){if(banner&&banner.t>0)return;const c=PC_cartel,a=Math.min(1,c.t/20,(c.max-c.t+1)/10);ctx.globalAlpha=a;
     avTira([[c.s,c.col],[c.sub,'#ddd']],false,AV_ARRIBA,c.col);ctx.globalAlpha=1;}
   // tarjeta de tramo: angosta, abajo, 2 s (guía de arte §7). Con la placa de cumplida.js, el último tramo lo resume la placa
-  else if(PC_aviso&&!PC_espera()&&!(typeof MC!=='undefined'&&MC&&MC.ganada)){const v=PC_aviso,t=v.tr,a=Math.min(1,v.t/12,(v.max-v.t+1)/8);ctx.globalAlpha=a;
+  else if(PC_aviso&&!PC_espera()&&!(typeof MC!=='undefined'&&MC&&MC.ganada)&&!(typeof M10!=='undefined'&&M10.fest)&&!(typeof FI!=='undefined'&&FI.on)){ /* ni con el final ni con el festejo */const v=PC_aviso,t=v.tr,a=Math.min(1,v.t/12,(v.max-v.t+1)/8);ctx.globalAlpha=a;
     const tot=t.items.reduce((n,i)=>n+i[1],0);
     avTira([['TRAMO '+t.n+' · '+PC_mmss(t.secs)+(tot?' · +'+tot:''),tot?'#ffe08a':'#ccc']],true,AV_ABAJO(),'#f3c969');
     ctx.globalAlpha=1;}

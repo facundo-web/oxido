@@ -206,6 +206,7 @@ function PL_cutHead(b,h){
   if(!b.heads.some(o=>o.mode!=='cut')&&!b.exposed){b.exposed=true;setBanner('¡EL BULBO QUEDÓ ABIERTO!',70);PL_sfx('roar');}
 }
 // rugido + crecimiento al pasar de fase: le sale otra cabeza y vuelven las cortadas
+const PL_ABIERTO=2.6; // daño al bulbo abierto: compensa que cerrado ya no le hace nada (misma duración total, medido con el bot)
 function PL_grow(b){
   b.phase++;b.grow=90;b.scT=1+0.14*b.phase;
   pickups.push({kind:'C',x:b.cx-5,y:GROUND-PL_bodyH(b)-14,w:10,h:10,vy:-3.2,life:900,eco:1}); // un corazón que cae entre fases (feedback de 2 jugadores)
@@ -456,9 +457,9 @@ function PL_updPlanta(b){
   // --- pelea ---
   // el bulbo acorazado recibe menos daño (más si quedó abierto)
   // Que se entienda sin leer (feedback de 2 jugadores): con la flor cerrada los tiros al centro REBOTAN a la vista (chispa
-  // gris, sonido metálico, sin el destello de "pegó"); el daño es el mismo de siempre (no se toca la dificultad)
+  // gris, sonido metálico, sin el destello de "pegó") y no le hacen daño; abierta recibe PL_ABIERTO (antes 0,6 cerrada y 1,5 abierta)
   if(!b.exposed)b._sonT=T+2; // calla el sonido de "pegó" de dmg() mientras está cerrada
-  if(b.hp<b.lastHp){const d=b.lastHp-b.hp;b.hp=b.lastHp-d*(b.exposed?1.5:0.6);if(b.hp<=0){b.hp=0;b.lastHp=0;kill(b);return;}
+  if(b.hp<b.lastHp){const d=b.lastHp-b.hp;b.hp=b.lastHp-d*(b.exposed?PL_ABIERTO:0); // cerrada no le hace nada (rebota a la vista); abierta, más (Coordinación, 11 dic)if(b.hp<=0){b.hp=0;b.lastHp=0;kill(b);return;}
     if(!b.exposed){b.flash=0;const sx=b.cx+rand(-12,12)*b.sc,sy=GROUND-PL_bodyH(b)*rand(0.45,0.95);
       for(let i=0;i<4;i++)parts.push({k:'p',x:sx,y:sy,vx:rand(-1.8,1.8),vy:rand(-2.2,-0.3),g:0.16,life:14,maxl:14,size:1,col:i%2?'#c8ccd4':'#8a8e9a'});
       if(T-(b._tin||-9)>=6){b._tin=T;try{tone('square',1900,1500,0.05,0.03);tone('triangle',2900,2300,0.07,0.02);}catch(e){}}}}

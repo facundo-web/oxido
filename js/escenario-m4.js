@@ -144,7 +144,7 @@ const def={
     M4_tier(pl);
     const base=(LV.platforms||[]).concat(typeof platforms!=='undefined'?platforms:[]).filter(p=>p.pyr&&Math.abs(p.x-pl.x)<200);
     const masAncho=base.reduce((m,p)=>p.w>m.w?p:m,pl);
-    if(masAncho===pl){const t=typeof pfLienzo==='function'?pfLienzo('COMPRO ORO','#3a2418'):null;
+    if(masAncho===pl&&!ESC.limpio){const t=typeof pfLienzo==='function'?pfLienzo('COMPRO ORO','#3a2418'):null;
       if(t){ctx.globalAlpha=0.85;ctx.drawImage(t,Math.round(pl.x+(pl.w-t.width)/2),Math.round(pl.y+8));ctx.globalAlpha=1;}}
     return true;
   },

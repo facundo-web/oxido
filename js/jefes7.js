@@ -29,7 +29,7 @@ function J7_updDron(b){
     if(b.t%15===0)J7_sfx('m7Golpe');
     if(b.t>=120)bossDone(b);
     return;}
-  if(ph2&&!b.rage){b.rage=true;setBanner('¡EL REMENDÓN SE DESCONTROLA!',80);J7_sfx('m7Laser');shake=Math.max(shake,4);}
+  if(ph2&&!b.rage){b.rage=true;setBanner(TX.jefes.remendon.descontrola,80);J7_sfx('m7Laser');shake=Math.max(shake,4);}
   if(ph2&&T%7===0)parts.push({k:'smoke',col:'70,70,80',x:b.x+rand(4,b.w-4),y:b.y+2,vx:rand(-0.2,0.2),vy:rand(-0.7,-0.3),life:30,maxl:30,size:rand(1.4,2.4)});
   if(T%20===0)J7_sfx('m7Zumbido');
   const hoverY=58+Math.sin(b.t/22)*4;
@@ -73,7 +73,7 @@ function J7_updDron(b){
     if(b.mt%10===0)J7_sfx('m7Golpe');
     if(b.mt===40){const n=ph2?3:2;
       for(let i=0;i<n;i++)M7_ductBicho(i%2?A-30:A+W+30,false);
-      setBanner('¡VIENEN POR EL DUCTO!',70);J7_sfx('m7Chillido');}
+      setBanner(TX.jefes.remendon.ducto,70);J7_sfx('m7Chillido');}
     if(b.mt>=56){b.mode='rec';b.mt=0;}
     break;}
   case 'rec':b.arm*=0.9;b.claw*=0.9;b.gun*=0.9;b.y+=(hoverY-b.y)*0.08;
@@ -179,7 +179,7 @@ function J7_updMar(b){
   const A=b.A,pc=M7_pc(),ph=b.phase;
   J7_updTents(b);
   if(b.state==='enter'){
-    if(b.t===1){setBanner('¡ALGO CRECE EN EL REACTOR!',110);J7_sfx('m7Rugido');}
+    if(b.t===1){setBanner(TX.jefes.marana.crece,110);J7_sfx('m7Rugido');}
     b.grow=M7_ease(b.t/120);shake=Math.max(shake,0.6+b.grow*1.5);
     if(b.t%10===0){for(const g of M7_gratesIn(camX+10,camX+VW-10))M7.shk.set(g,10);J7_sfx('m7Reja');}
     if(b.t%5===0)M7_dust(A+rand(20,240),M7_DUCT+1,1);
@@ -193,7 +193,7 @@ function J7_updMar(b){
     if(b.t>=dur){b.hp=b.max;b.state='fight';b.mt=0;b.cd=50;b.mode='idle';}
     return;}
   if(b.state==='dying'){
-    if(b.t===1){setBanner('¡LA MARAÑA SE APAGA!',110);J7_sfx('m7Rugido');b.tents=[];}
+    if(b.t===1){setBanner(TX.jefes.marana.apaga,110);J7_sfx('m7Rugido');b.tents=[];}
     b.dim=Math.min(1,b.t/150);b.shud=1-b.dim;
     if(b.t%8===0)explodeFx(b.x+rand(-6,b.w+4),GROUND-rand(6,90),rand(7,13));
     if(b.t%5===0)M7_spark(b.x+rand(0,b.w),GROUND-rand(10,80),2,pick(['#ffa040','#d080ff']));
@@ -202,7 +202,7 @@ function J7_updMar(b){
     if(b.t>=190)bossDone(b);
     return;}
   // --- pelea ---
-  if(!b.phase&&b.hp<b.max*0.5){b.phase=1;b.seq=0;setBanner('¡LA MARAÑA SE DESPIERTA!',90);J7_sfx('m7Rugido');shake=Math.max(shake,6);
+  if(!b.phase&&b.hp<b.max*0.5){b.phase=1;b.seq=0;setBanner(TX.jefes.marana.despierta,90);J7_sfx('m7Rugido');shake=Math.max(shake,6);
     if(b.mode==='idle')b.cd=40;}
   b.swell*=0.92;b.shud*=0.9;
   switch(b.mode){
@@ -227,7 +227,7 @@ function J7_updMar(b){
     break;}
   case 'criasT':b.shud=1;
     if(b.mt%8===0){for(const g of M7_gratesIn(camX+10,camX+VW-10))M7.shk.set(g,6);J7_sfx('m7Reja');}
-    if(b.mt===36){const n=ph?3:2;for(let i=0;i<n;i++)M7_ductBicho(i===0?A-30:A+250+i*6,i>0);setBanner('¡RASPADORES EN EL DUCTO!',60);}
+    if(b.mt===36){const n=ph?3:2;for(let i=0;i<n;i++)M7_ductBicho(i===0?A-30:A+250+i*6,i>0);setBanner(TX.jefes.marana.raspadores,60);}
     if(b.mt>=50){b.mode='idle';b.cd=ph?40:56;}
     break;
   }
@@ -307,4 +307,4 @@ function J7_drawMar(b){
 }
 
 // ===== registro en BOSSES (sin índice fijo: el de la misión) =====
-BOSSES[M7_IDX]={mini:{name:'EL REMENDÓN',make:J7_mkDron},villain:{name:'LA MARAÑA',make:J7_mkMar,g:'M',col:'#b45ae0'}};
+BOSSES[M7_IDX]={mini:{name:TX.jefes.remendon.nombre,make:J7_mkDron},villain:{name:TX.jefes.marana.nombre,make:J7_mkMar,g:'M',col:'#b45ae0'}};

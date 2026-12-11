@@ -83,7 +83,7 @@ for(const t of M10_LVL.tunnels)M10_LVL.platforms.push({x:t.x,y:t.y,w:t.w,roof:t}
 for(const p of M10_LVL.pyramids)for(let i=0;i<p.n;i++)
   M10_LVL.platforms.push({x:p.x+i*p.inset,y:GROUND-(i+1)*p.dy,w:p.w-2*i*p.inset,pyr:p,tier:i,mat:p.mats[i%p.mats.length]});
 M10_LVL.events.sort((a,b)=>a.at-b.at);
-const M10_IDX=LEVELS.push(M10_LVL)-1;
+let M10_IDX=LEVELS.push(M10_LVL)-1; // let: si entra EL FRIGORÍFICO, orden-misiones.js lo corre a la 11
 NV_COSTO.m10Vibora=0.75;
 COB_COL.bloque=['#6a6252','#8a8070'];COB_COL.columna=['#8a8270','#a89e88'];COB_COL.vasija=['#8a4a2a','#b06a3a'];
 KILL_NAMES.push(['m10Vibora','víboras']);
@@ -462,8 +462,9 @@ ON_HUD.push(()=>{
   const f=M10.fest;if(!f||state!=='play'||!M10_here())return;
   const a=Math.min(1,f.t/18),y=102,pulse=(T>>3)%2;ctx.globalAlpha=a;
   ctx.fillStyle='rgba(18,12,24,0.84)';ctx.fillRect(20,y,W-40,34);ctx.fillStyle='#f3c969';ctx.fillRect(20,y,W-40,1.5);ctx.fillRect(20,y+32.5,W-40,1.5);
-  txt(vuelta>1?'¡TERMINASTE LA VUELTA '+vuelta+'!':'¡TERMINASTE LAS 10 MISIONES!',W/2,y+5,11,pulse?'#ffe08a':'#fff3c0','center');
-  txt('SIGUE LA VUELTA '+(vuelta+1)+' · TODO MÁS DURO',W/2,y+22,5,'#ddd','center',false);
+  const TM=(typeof TX!=='undefined'&&TX.enMision&&TX.enMision.m10)||{}; /* textos de Textos, con los de antes de reserva */
+  txt(vuelta>1?(TM.terminasteVuelta||'¡TERMINASTE LA VUELTA {n}!').replace('{n}',vuelta):(TM.terminaste||'¡TERMINASTE LAS 10 MISIONES!'),W/2,y+5,11,pulse?'#ffe08a':'#fff3c0','center');
+  txt((TM.sigue||'SIGUE LA VUELTA {n} · TODO MÁS DURO').replace('{n}',vuelta+1),W/2,y+22,5,'#ddd','center',false);
   ctx.globalAlpha=1;
 });
 

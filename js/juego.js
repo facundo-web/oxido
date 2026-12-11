@@ -193,7 +193,8 @@ function update(){
   case 'ayuda':playMusic('title');updAyuda();break; // CÓMO JUGAR: la tarjeta de controles (ayuda.js)
   case 'opciones':updOpciones();break; // OPCIONES (partida.js)
   case 'reasignar':REA_upd();break; // OPCIONES → CONTROLES → TECLAS / JOYSTICK (reasignar.js)
-  case 'play':if(typeof AP_paso==='function'&&AP_paso())break; // escena de apertura (oliver.js): el juego espera; cualquier tecla la saltea
+  case 'play':if(typeof AP_paso==='function'&&AP_paso())break;
+    if(typeof FI_paso==='function'&&FI_paso())break; // final de la misión 10 (final.js): el juego espera; cualquier tecla adelanta // escena de apertura (oliver.js): el juego espera; cualquier tecla la saltea
     if(pressed.pause||pressed.back){state='pause';ruCerrar();break;}
     ruedaFrame(); // rueda de armas: cada cuadro real, aunque el juego vaya lento
     if(typeof MC!=='undefined'&&MC&&MC.ir){MC_siguiente();break;} // misión cumplida: pasa sola a la siguiente (cumplida.js)

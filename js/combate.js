@@ -44,6 +44,11 @@ function dmgCrate(c,n){
     for(let i=0;i<10;i++)parts.push({k:'p',x:c.x+7,y:c.y+7,vx:rand(-2,2),vy:rand(-3,-0.5),g:0.18,life:rand(25,40),maxl:40,size:2,col:c.armored?(i%2?'#7d8794':'#3a404c'):(i%2?'#9a6a3a':'#6e4824')});
     pickups.push({kind:c.drop,x:c.x+2,y:c.y,w:10,h:10,vy:-2.5,life:900});}
 }
+// La granada (11 dic, feedback de 2 jugadores: "mata todo muy fácil"). Antes: radio 28, 6 de daño, a los jefes igual,
+// +10 por caja, tope 40, y FACU arrancaba con 15. Una granada borraba un grupo de 5 soldados y alcanzaba para cualquier
+// jefe chico. Ahora sigue sirviendo contra grupos (mata a los del medio) pero no los borra a todos, y a los jefes les hace
+// menos. Medición antes y después: notas/codigo/granada-11-dic.md.
+const GRANADA={radio:22,dano:6,jefe:0.6,caja:6,tope:24};
 function blast(x,y,r,d,bossMul=1){
   explodeFx(x,y,r);
   const keep=hitFrom;let n=0;
@@ -85,7 +90,7 @@ function collect(kind,x,y,k){
     // munición de un arma que ya tenías: no te cambia la que estás usando (salvo que tengas la pistola)
     if(!mun||!tenia||P.weapon==='pistol'){P.weapon=w;setBanner('¡'+WEAPONS[w].name+'!',mun?50:70);}
     if(mun)parts.push({k:'txt',s:'+'+n,x:x+5,y:y-6,life:40,maxl:40});}
-  else if(kind==='G'){P.bombs=Math.min(40,P.bombs+10);setBanner('GRANADAS +10',60);}
+  else if(kind==='G'){P.bombs=Math.min(GRANADA.tope,P.bombs+GRANADA.caja);setBanner('GRANADAS +'+GRANADA.caja,60);}
   else if(kind==='E'){P.shield=3;setBanner('ESCUDO · AGUANTA 3 GOLPES',70);}
   else if(kind==='V'){setBanner(gainLife()?'¡VIDA EXTRA!':'VIDAS AL MÁXIMO · +1000',80);SFX.medal();}
   else if(kind==='A'){flares++;setBanner('AVIÓN GRATIS · '+airPide(),70);}
@@ -160,7 +165,7 @@ function updProjectiles(){
     if(g.y>=gp){g.y=gp;if(g.b<1){g.vy=-Math.abs(g.vy)*0.45;g.vx*=0.6;g.b++;}else boom=true;}
     for(const e of enemies)if(hittable(e)&&overlapPt(e,g.x,g.y,2)){boom=true;break;}
     for(const c of crates)if(!c.gone&&overlapPt(c,g.x,g.y,2)){boom=true;break;}
-    if(boom){g.gone=true;killSrc=g.can?'grillo':'grenade';blast(g.x,g.y,g.can?22:28*(g.gr??(CH().grenadeR||1)),(g.can?7:6)*dmgMul);killSrc=null;}
+    if(boom){g.gone=true;killSrc=g.can?'grillo':'grenade';blast(g.x,g.y,g.can?22:GRANADA.radio*(g.gr??(CH().grenadeR||1)),(g.can?7:GRANADA.dano)*dmgMul,g.can?1:GRANADA.jefe);killSrc=null;}
   }
   // cajas de golpe de cada jugador (se calculan una vez por cuadro, antes de mover los proyectiles)
   const tg=players.map(p=>({p,hb:p.dead?null:hurtbox(p)})),k0=P;
