@@ -28,6 +28,12 @@ function ENG_leer(){try{const o=JSON.parse(store.get('oxido-engranajes')||'{}');
 const ENG_tiene=n=>!!ENG_leer()[n];
 const ENG_total=()=>Object.keys(ENG_leer()).filter(k=>ENG_leer()[k]).length;
 const ENG_PREMIOS=[[3,'CHATARRA DORADA'],[6,'TUERCA'],[10,'MISIÓN SECRETA 11']];
+// casilla del engranaje de esta misión (1..10): con EL FRIGORÍFICO el templo es la misión 11 pero su engranaje es el 10
+// (el dibujo y lo que se guarda tienen que mirar la misma casilla: Pruebas, 3da0eb4)
+function ENG_slot(){return typeof MIS_num==='function'?MIS_num(levelIdx)||levelIdx+1:levelIdx+1;}
+// la misión secreta va después de todas: con el frigorífico es la 12 (texto de Textos con {n}, o el número que traiga)
+ON_START.push(()=>{const s=(typeof TX!=='undefined'&&TX.secreto&&TX.secreto.misionSecreta)||'MISIÓN SECRETA {n}';
+  ENG_PREMIOS[2][1]=s.includes('{n}')?s.replace('{n}',LEVELS.length+1):s.replace(/\d+$/,String(LEVELS.length+1));});
 function ENG_meta(){const n=ENG_total();for(const [k,s] of ENG_PREMIOS)if(n<k)return{faltan:k-n,premio:s};return null;}
 function ENG_guardar(n){const o=ENG_leer();if(o[n])return false;o[n]=1;store.set('oxido-engranajes',JSON.stringify(o));return true;}
 const AR_dorada=()=>ENG_total()>=3&&store.get('oxido-chatarra')==='dorada';
@@ -120,7 +126,7 @@ function AR_drawPremio(k){
   if(k.kind==='Q'){ctx.fillStyle='rgba(255,210,120,0.18)';circle(x,y,8);ctx.save();ctx.translate(x,y);ctx.rotate(-0.5);
     ctx.fillStyle='#6b4423';ctx.fillRect(-6,-1,9,2);ctx.fillStyle='#8c8e98';ctx.fillRect(3,-1.5,3,3);ctx.fillRect(5,-3,1.2,2);ctx.fillRect(5,1,1.2,2);ctx.restore();
     if((T>>3)%2){ctx.fillStyle='#fff6c8';ctx.fillRect(q(x+5),q(y-6),1,1);}return;}
-  if(k.kind==='Y'){const ya=ENG_tiene(levelIdx+1);AR_dibGear(x,y,5,T/30,ya?'#8a8a8a':'#f3c94a',ya?'#5a5a5a':'#b8892a');
+  if(k.kind==='Y'){const ya=ENG_tiene(ENG_slot());AR_dibGear(x,y,5,T/30,ya?'#8a8a8a':'#f3c94a',ya?'#5a5a5a':'#b8892a');
     if(!ya){ctx.fillStyle=`rgba(255,220,120,${0.15+0.1*Math.sin(T/8)})`;circle(x,y,10);}}
 }
 function AR_dibGear(x,y,r,rot,c1,c2){
@@ -141,7 +147,7 @@ ON_START.push(()=>{
   if(kind==='Q'){P.weapons.harpoon=2;SFX.pick(); // no cambia el arma: el arpón no sirve para pelear (se elige en la rueda o con GRANADA en simples)
     setBanner(typeof simpleDe==='function'&&simpleDe(P.slot)?'¡ARPÓN! · GRANADA CERCA DE UNA ARGOLLA':'¡ARPÓN! · 2 TIROS · ELEGILO EN LA RUEDA (7)',120);
     parts.push({k:'ring',x:x+5,y:y+5,r:3,max:14,life:12,maxl:12,col:'255,220,150'});return;}
-  if(kind==='Y'){const n=typeof MIS_num==='function'?MIS_num(levelIdx)||levelIdx+1:levelIdx+1,nuevo=ENG_guardar(n);SFX.medal();addScore(nuevo?3000:1000,x+5,y);
+  if(kind==='Y'){const n=ENG_slot(),nuevo=ENG_guardar(n);SFX.medal();addScore(nuevo?3000:1000,x+5,y);
     parts.push({k:'ring',x:x+5,y:y+5,r:3,max:20,life:16,maxl:16,col:'255,220,120'});
     for(let i=0;i<14;i++)parts.push({k:'p',x:x+5,y:y+5,vx:rand(-1.6,1.6),vy:rand(-2.2,-0.4),g:0.06,life:30,maxl:30,size:1,col:i%2?'#fff6c8':'#f3c94a'});
     const tot=ENG_total(),m=ENG_meta();

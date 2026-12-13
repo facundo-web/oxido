@@ -153,7 +153,7 @@ function FRJ_updEscarcha(b){
   case 'rugido':{b.pose='rugido';b.cuadro=1+((b.mt>>3)%2);if(b.mt%3===0)FRJ_escarcha(cx-b.face*14,b.y+4,1);
     if(b.mt>=50){b.mode='camina';b.cd=rapido?45:70;b.motorT=110;}
     break;}
-  case 'zarpaT':{b.pose='zarpazo';b.cuadro=0;b.face=pc.x<cx?-1:1;if(b.mt>=(rapido?12:18)){b.mode='zarpa';b.mt=0;tone('square',300,120,0.08,0.04);}break;}
+  case 'zarpaT':{b.pose='zarpazo';b.cuadro=0;b.face=pc.x<cx?-1:1;if(b.mt>=(rapido?27:30)){b.mode='zarpa';b.mt=0;tone('square',300,120,0.08,0.04);}break;}
   case 'zarpa':{b.pose='zarpazo';b.cuadro=1;if(b.mt===2)FRJ_pegaRect({x:b.face>0?b.x+b.w-6:b.x-22,y:b.y+4,w:28,h:b.h-4},1);
     if(b.mt>=16){b.mode='camina';b.cd=rapido?30:45;}break;}
   }
@@ -171,10 +171,15 @@ function FRJ_nieblaUpd(o,hb){
   if(o.x<o.A-4||o.x>o.A+W+4)o.gone=true;
 }
 function FRJ_nieblaDraw(o){const x=q(o.x);ctx.fillStyle='rgba(226,240,248,0.55)';ctx.fillRect(x-10,GROUND-12,20,10);ctx.fillStyle='rgba(255,255,255,0.6)';ctx.fillRect(x-7,GROUND-9,14,4);}
+// aviso de la zarpa: ~0,45–0,5 s con un '!' grande que late junto a la pata, arriba de globos y humo (capa del HUD) (Coordinación, 13 dic)
+function FRJ_avisoZarpa(b){}
+ON_HUD.push(()=>{if(state!=='play')return;for(const b of enemies){if(b.gone||b.type!=='friEscarcha'||b.mode!=='zarpaT')continue;
+  const on=(b.mt>>2)%2===0,x=HX(b.face>0?b.x+b.w+7:b.x-7),y=HY(b.y+b.h-14);
+  pxTxt('!',x,y-(on?1:0),on?'#ffffff':'#ffe08a','center',2);}});
 function FRJ_drawEscarcha(b){
   const fl=b.flash>0||(b.state==='dying'&&(T>>2)%2);
-  if(typeof FRI_escarcha==='function'){FRI_escarcha(b.x+b.w/2,b.y+b.h,{fase:b.fase,pose:b.pose,cuadro:b.cuadro,cara:b.face,t:b.t,flash:fl});}
-  else{const x=q(b.x),y=q(b.y),C=c=>fl?'#fff':c;
+  if(typeof FRI_escarcha==='function'){FRI_escarcha(b.x+b.w/2,b.y+b.h,{fase:b.fase,pose:b.pose,cuadro:b.cuadro,cara:b.face,t:b.t,flash:fl});FRJ_avisoZarpa(b);}
+  else{FRJ_avisoZarpa(b);const x=q(b.x),y=q(b.y),C=c=>fl?'#fff':c;
     ctx.fillStyle=C('#17141f');ctx.fillRect(x-1,y+7,b.w+2,b.h-6);ctx.fillStyle=C('#e8e0d0');ctx.fillRect(x,y+8,b.w,b.h-9);
     const hx=b.face>0?x+b.w-16:x;ctx.fillStyle=C('#e8e0d0');ctx.fillRect(hx,y+2,16,14);ctx.fillStyle=C('#2a2a34');ctx.fillRect(b.face>0?hx+12:hx+1,y+8,3,2);
     const mx=b.face>0?x+4:x+b.w-24;ctx.fillStyle=C('#c8c8d0');ctx.fillRect(mx,y,20,18);ctx.fillStyle=C('#17141f');for(let i=0;i<4;i++)ctx.fillRect(mx+2,y+3+i*4,16,1);

@@ -196,7 +196,7 @@ const TEXTOS={es:{
     arponQueda1:'ARPÓN · QUEDA 1 TIRO',arponFin:'SE TERMINÓ EL ARPÓN',
     engranaje:'¡ENGRANAJE DORADO!',engranajeRepetido:'ESTE ENGRANAJE YA LO TENÍAS',desbloqueado:'¡DESBLOQUEADO!',
     argollaRota:'¡ARGOLLA ROTA! SECRETO CERRADO',
-    misionSecreta:'MISIÓN SECRETA 11',chatarraDorada:'CHATARRA DORADA',tuerca:'TUERCA',
+    misionSecreta:'MISIÓN SECRETA {n}',chatarraDorada:'CHATARRA DORADA',tuerca:'TUERCA',
     tuercaAyuda:'Se destraba con 6 engranajes dorados',tuercaFaltan:'Te faltan {n}',
   },
 

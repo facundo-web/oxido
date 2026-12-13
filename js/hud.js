@@ -205,7 +205,9 @@ function drawHUD(){
   const prev=mv?MEDALS[mv-1].at:0,next=mv<MEDALS.length?MEDALS[mv]:null,pk=next?clamp((kills-prev)/(next.at-prev),0,1):1;
   ctx.fillStyle='#120c18';ctx.fillRect(RX,yb+10,11,3);ctx.fillStyle='#2a1f30';ctx.fillRect(RX+1,yb+11,9,1);
   ctx.fillStyle=next?next.col:MEDALS[MEDALS.length-1].col;ctx.fillRect(RX+1,yb+11,Math.round(9*pk),1);
-  const kb=kills+' BAJAS';ctx.globalAlpha=0.8;pxTxt(kb,RX+13,yb+2,'#e8dcc8','left');ctx.globalAlpha=1;
+  const kb=kills+' BAJAS',claro=typeof L!=='undefined'&&L&&L.theme==='frigorifico'; // fondo claro: placa oscura detrás y letra plena (3:1, Coordinación 13 dic)
+  if(claro){ctx.fillStyle='rgba(18,12,24,0.82)';ctx.fillRect(RX+11,yb,pxW(kb)+4,9);}
+  ctx.globalAlpha=claro?1:0.8;pxTxt(kb,RX+13,yb+2,'#e8dcc8','left');ctx.globalAlpha=1;
   HUD_reloj={x:(RX+13+pxW(kb)+5)*HS,y:(yb+2)*HS,k:HS};
   ctx.restore();
   // --- derecha: puntaje en dígitos 5×7 (en la Chatarra, su panel va debajo: drawMechHUD) ---

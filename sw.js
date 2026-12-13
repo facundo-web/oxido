@@ -6,7 +6,7 @@
 // Con ahorro de datos activado o red de celular (navigator.connection, donde el navegador lo dice; Safari de iPhone
 // no lo dice), si la actualización pesa más de CHICA se deja para más tarde: el juego sigue con la versión que tiene
 // y se vuelve a intentar en la próxima visita o al pasar a wifi (registrar.js).
-const VERSION = "ebcd37f697e4";
+const VERSION = "6960deed3675";
 const ARCHIVOS = [
   ["LICENCIA.txt","49a1176ce7",275],
   ["aviso-tactil.js","b862e0ab3f",2276],
@@ -22,7 +22,7 @@ const ARCHIVOS = [
   ["js/aliados.js","5e5a854a54",5881],
   ["js/armados.js","364d0b74b6",13384],
   ["js/armas.js","6d8d515aa0",5931],
-  ["js/arpon.js","c546994f05",18030],
+  ["js/arpon.js","7442a8e313",18636],
   ["js/arte-apertura.js","b75c04a073",14660],
   ["js/arte-caminatas.js","5e9a01ff0c",18827],
   ["js/arte-frigorifico.js","3da39b5029",30867],
@@ -89,10 +89,10 @@ const ARCHIVOS = [
   ["js/guinos.js","f0642813aa",17109],
   ["js/historia.js","815b889290",38752],
   ["js/historial.js","78b9d19485",35612],
-  ["js/hud.js","353e2ae908",51445],
+  ["js/hud.js","ffd710f32c",51677],
   ["js/input.js","61be665f09",17537],
   ["js/intro.js","ba08d55df8",24544],
-  ["js/jefes-frigorifico.js","b02f6e64c9",15174],
+  ["js/jefes-frigorifico.js","8ad0bf7ca0",15652],
   ["js/jefes.js","43c327b8c6",43402],
   ["js/jefes10.js","66d8fe1cb6",31809],
   ["js/jefes4.js","0511ffa1b9",26832],
@@ -133,7 +133,7 @@ const ARCHIVOS = [
   ["js/personajes.js","a9e70e1aef",3606],
   ["js/pieles-arte.js","a12744b5fa",7081],
   ["js/pieles.js","138fc98181",16676],
-  ["js/planta.js","82f6f53c1d",43863],
+  ["js/planta.js","1bc47c411c",43868],
   ["js/raton.js","cdf0146cd9",4693],
   ["js/reasignar.js","32f3f25407",10125],
   ["js/recolectar.js","4211659763",18704],
@@ -145,7 +145,7 @@ const ARCHIVOS = [
   ["js/simple.js","46e217394d",3913],
   ["js/sprites.js","9286f6d764",7665],
   ["js/terreno.js","02e968ff17",26897],
-  ["js/textos.js","edd544a9cc",43164],
+  ["js/textos.js","ec269ce331",43165],
   ["js/tuerca.js","df6b685edc",4012],
   ["js/vehiculos.js","384ac8a477",32040],
   ["js/vehiculos2.js","9ac33e1865",18117],
