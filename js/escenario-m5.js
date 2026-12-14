@@ -65,6 +65,7 @@ function edificio(g,x,base,w,h,R,ventanas,ox){
 }
 const BRUMA_PIE={noche:0.6,lluvia:1.03,amanecer:0.6,tarde:0.6,dia:0.57,otra:0.57}; // fuerza de la meseta de bruma al pie (se ajusta midiendo)
 const def={
+  apagado:0.15, // C6: capas medias un 15 % menos saturadas (lejos 2 20 %), para que la figura se lea más clara
   // frente del puente del tren: velo leve, goteo (M5_drips de mision5.js) y la viga (gancho L.drawTunnelFront)
   tunelFrente(t,d){if(t.k!=='tren')return false;const x=Math.round(t.x),w=Math.round(t.w),iy=Math.round(t.y)+9;
     ctx.fillStyle='rgba(8,8,20,0.16)';ctx.fillRect(x,iy,w,G-iy);ctx.fillStyle='rgba(8,8,20,0.28)';ctx.fillRect(x,iy,w,3);
@@ -99,7 +100,7 @@ const def={
       P.banda(g,w,30,62,C.niebla,0,0.3);},
       vivo(c2){torre(c2);haces(c2);}},
     // 3 · lejos 2: el tren elevado (pasa con las ventanas prendidas) y el dirigible desinflado sobre un techo
-    {id:'lejos 2',par:0.2,ancho:720,y:60,alto:G-60,pie:'auto',nieblaPie:0,dibujar(g,w,h,R){
+    {id:'lejos 2',apagado:0.2,par:0.2,ancho:720,y:60,alto:G-60,pie:'auto',nieblaPie:0,dibujar(g,w,h,R){
       P.siluetas(g,w,R,70,6,26,C.lejos2,0.02,C.lejosVen,[14,30],20);dirigible(g,420,48);
       P.R(g,0,58,w,3,C.lejos2Dk);for(let x=0;x<w;x+=46){P.R(g,x,58,2,h-58,C.lejos2Dk);P.line(g,x+2,61,x+8,61,C.lejos2Dk);P.line(g,x+2,61,x+2,67,C.lejos2Dk);}
       P.banda(g,w,40,72,C.niebla,0,0.28);},

@@ -67,14 +67,11 @@ window.OXIDO_TOQUE = false;
   // ---------- dibujos ----------
   const svg = d => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
   const ICO = {
-    x: svg('<path d="M5.5 5.5l13 13M18.5 5.5l-13 13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'),
-    o: svg('<circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="3"/>'),
-    c: svg('<rect x="5.5" y="5.5" width="13" height="13" rx="1" fill="none" stroke="currentColor" stroke-width="3"/>'),
-    t: svg('<path d="M12 4.5l8 13.5H4z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/>'),
     flecha: svg('<path d="M12 5l7 9H5z" fill="currentColor"/>'),
     teclado: svg('<rect x="2" y="6" width="20" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 10h1M10 10h1M14 10h1M18 10h1M6 14h1M18 14h1M9 15h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
   };
-  // dibujo de la acción (Apple: íconos de lo que hace el botón, no letras); el símbolo ✕ ○ □ △ va chico en la esquina
+  // dibujo de la acción (Apple: íconos de lo que hace el botón, no letras). Sin los símbolos ✕ ○ □ △ de una marca de
+  // mandos (cuidado legal, notas/investigacion/controles.md): un botón que no hace nada en esa pantalla queda liso
   const DIBUJO = { // (no se llama ACC: así se llaman las opciones de accesibilidad del juego)
     salto: svg('<path d="M12 3.5l7.5 8.5H15v7.5H9V12H4.5z" fill="currentColor"/>'),
     bala: svg('<path d="M2.5 8h11c3.2 0 6 1.7 8 4-2 2.3-4.8 4-8 4h-11z" fill="currentColor"/><path d="M7 8v8" stroke="rgba(0,0,0,.55)" stroke-width="1.8"/>'),
@@ -118,13 +115,13 @@ html.ox-arriba body{align-items:flex-start;padding-top:var(--ox-top,0px);box-siz
 #tactil .b,#tactil .zona,#tactil .girar,#tactil .inicio{pointer-events:auto;touch-action:none}
 /* botones transparentes (se ve el juego detrás) pero con borde lleno y un halo oscuro, para que se vean sobre fondos claros y oscuros */
 #tactil .b{--c:255,224,138;position:absolute;display:none;align-items:center;justify-content:center;border-radius:50%;box-sizing:border-box;
-  background:rgba(10,8,14,.24);border:2.5px solid rgba(var(--c),.95);color:rgb(var(--c));
-  box-shadow:0 0 0 1.5px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.4);transition:transform .06s,background .06s,opacity .15s}
+  background:rgba(10,8,14,.72);border:2.5px solid rgba(var(--c),.95);color:rgb(var(--c));
+  box-shadow:0 0 0 1.5px #17141f,0 0 0 3.5px rgba(240,232,214,.85); /* botones v2 de Personajes (entrega 45, aprobada por Dirección de Arte) */transition:transform .06s,background .06s,opacity .15s}
 #tactil .b::before{content:"";position:absolute;inset:-8px;border-radius:inherit}
 #tactil .b svg{width:50%;height:50%;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 1px 1px rgba(0,0,0,.8));pointer-events:none}
 /* apretado: se hunde, se llena de su color y brilla (Apple: estado apretado siempre visible) */
-#tactil .b.a{background:rgba(var(--c),.6);color:#fff;transform:scale(.88);box-shadow:0 0 0 1.5px rgba(0,0,0,.55),0 0 16px 3px rgba(var(--c),.8)}
-/* rombo: el dibujo de la acción grande y el símbolo de la Play chico, abajo a la derecha */
+#tactil .b.a{background:rgba(var(--c),.6);color:#fff;transform:scale(.88);box-shadow:0 0 0 1.5px #17141f,0 0 0 3.5px rgba(240,232,214,.85)}
+/* rombo: el dibujo de la acción, solo (sin símbolos de una marca de mandos) */
 #tactil .ps .acc,#tactil .ps .sim{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none}
 #tactil .ps .acc{inset:0}
 #tactil .ps .acc svg{width:56%;height:56%}
@@ -132,7 +129,7 @@ html.ox-arriba body{align-items:flex-start;padding-top:var(--ox-top,0px);box-siz
 #tactil .ps .sim svg{width:64%;height:64%;filter:none}
 #tactil .ps.a .sim{background:rgb(var(--c));color:#1a0f14}
 /* DISPARO: ALTERNADO (opción del juego): mientras sigue disparando solo, □ queda encendido */
-#tactil .ps.c.sigue{background:rgba(var(--c),.45);color:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.55),0 0 14px 3px rgba(var(--c),.7)}
+#tactil .ps.c.sigue{background:rgba(var(--c),.45);color:#fff;box-shadow:0 0 0 1.5px #17141f,0 0 0 3.5px rgba(240,232,214,.85)}
 /* sin acción en esta pantalla: solo el símbolo, grande y al centro */
 #tactil .ps.sin-acc .acc{display:none}
 #tactil .ps.sin-acc .sim{inset:0;width:auto;height:auto;background:none;box-shadow:none}
@@ -140,10 +137,10 @@ html.ox-arriba body{align-items:flex-start;padding-top:var(--ox-top,0px);box-siz
 /* los botones sin uso en una pantalla se ven igual (Facu: en el menú □ y △ casi no se veían); solo no hacen nada */
 /* rombo de PlayStation: un cuadrado de 2,36 × --u con la esquina de abajo a la derecha en (--rx, --ry) */
 #tactil .ps{display:flex;width:calc(var(--u)*.84);height:calc(var(--u)*.84)}
-#tactil .ps.x{--c:140,192,255;right:calc(var(--rx) + var(--u)*.76);bottom:var(--ry)}
-#tactil .ps.o{--c:255,122,122;right:var(--rx);bottom:calc(var(--ry) + var(--u)*.76)}
-#tactil .ps.c{--c:255,170,228;right:calc(var(--rx) + var(--u)*1.52);bottom:calc(var(--ry) + var(--u)*.76)}
-#tactil .ps.t{--c:96,238,192;right:calc(var(--rx) + var(--u)*.76);bottom:calc(var(--ry) + var(--u)*1.52)}
+#tactil .ps.x{--c:176,188,106;right:calc(var(--rx) + var(--u)*.76);bottom:var(--ry)}
+#tactil .ps.o{--c:140,152,172;right:var(--rx);bottom:calc(var(--ry) + var(--u)*.76)}
+#tactil .ps.c{--c:230,220,198;right:calc(var(--rx) + var(--u)*1.52);bottom:calc(var(--ry) + var(--u)*.76)}
+#tactil .ps.t{--c:200,96,44;right:calc(var(--rx) + var(--u)*.76);bottom:calc(var(--ry) + var(--u)*1.52)}
 #tactil .b svg.anillo{position:absolute;left:-6px;top:-6px;width:calc(100% + 12px);height:calc(100% + 12px);transform:rotate(-90deg);opacity:0;filter:none}
 #tactil .anillo circle{fill:none;stroke:rgb(var(--c));stroke-width:3;stroke-dasharray:100;stroke-dashoffset:100}
 #tactil .b.carga svg.anillo{opacity:1}
@@ -233,7 +230,7 @@ html.ox-arriba body{align-items:flex-start;padding-top:var(--ox-top,0px);box-siz
   const el = (cls, a, html) => { const d = document.createElement('div'); d.className = cls; if (a) d.dataset.a = a; if (html) d.innerHTML = html; raiz.appendChild(d); return d; };
   const rombo = {};
   for (const k of ['x', 'o', 'c', 't']) {
-    rombo[k] = el('b ps ' + k, 'ps', ANILLO + '<span class="acc"></span><span class="sim">' + ICO[k] + '</span>');
+    rombo[k] = el('b ps ' + k, 'ps', ANILLO + '<span class="acc"></span>'); // solo el dibujo de la acción: sin ✕ ○ □ △ (cuidado legal, Dirección de Arte 13 dic)
     rombo[k].dataset.k = k;
   }
   rombo.t.style.setProperty('--dur', durAvion + 's');
@@ -478,7 +475,9 @@ html.ox-arriba body{align-items:flex-start;padding-top:var(--ox-top,0px);box-siz
     // la palanca y el rombo encima del juego. Abajo y en las esquinas no hay muesca, y ahí van los controles.
     const sl = 0, sr = 0, sb = px('paddingBottom'), st = px('paddingTop');
     raiz.style.setProperty('--sl', '0px'); raiz.style.setProperty('--sr', '0px');
-    const clave = [vw, vh, lienzo.offsetWidth, lienzo.offsetHeight, sb, st, on, JSON.stringify(lugar)].join();
+    // HS: escala del HUD del juego (hud.js, letra GRANDE = 1,5). Entra en la clave: si cambia la letra, el II se vuelve a ubicar
+    const HS = typeof HUD_escala === 'function' ? HUD_escala() : 1;
+    const clave = [vw, vh, lienzo.offsetWidth, lienzo.offsetHeight, sb, st, on, HS, JSON.stringify(lugar)].join();
     if (clave === claveVieja) return;
     claveVieja = clave;
     const hueco = vh - lienzo.offsetHeight, arriba = on && hueco > 2;
@@ -497,12 +496,13 @@ html.ox-arriba body{align-items:flex-start;padding-top:var(--ox-top,0px);box-siz
     const cx = entra && uLado >= uAbajo ? Math.max(sl + M + R, bl / 2) : sl + M + R;
     const cy = vh - (ry + lado / 2);
     // II: en la barra de la izquierda (arriba, lejos de la esquina redondeada), o en el medio de la barra de abajo,
-    // o, si no hay barras, a la izquierda justo debajo del marcador (y = 38 del juego), para no pisar el HUD
+    // o, si no hay barras, a la izquierda justo debajo del recuadro de vidas, para no pisarlo. El recuadro termina en y = 28 del
+    // juego (PY + PH de hud.js) por la escala del HUD: con letra GRANDE (1,5) termina en 42 y el II con el 38 fijo lo pisaba (iPhone SE)
     const pw = Math.max(46, 0.7 * u), k0 = r.width / 320;
     let ppx, ppy;
     if (bl >= pw + 16) { ppx = (bl - pw) / 2; ppy = st + 16; }
     else if (bb - sb >= pw + 16) { ppx = (vw - pw) / 2; ppy = r.bottom + (bb - sb - pw) / 2; }
-    else { ppx = 10; ppy = Math.max(st + 10, r.top + 38 * k0); }
+    else { ppx = 10; ppy = Math.max(st + 10, r.top + (28 * HS + 3) * k0); }
     // salidas con texto: en el medio de la barra de abajo si entran (tablet). Si no (celular): VOLVER arriba a la
     // izquierda, y las de pausa, fin y nombre en fila abajo, centradas entre la palanca y el rombo
     const abajo = bb - sb >= pw + 16;

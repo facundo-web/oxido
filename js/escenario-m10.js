@@ -77,6 +77,7 @@ const PAL_ORO={c:C.oroMedio,dk:C.oroMedioDk,hi:C.oroMedioHi,musgo:null};
 
 // ---------- definición ----------
 const def={
+  apagado:0.15, // C6: capas medias un 15 % menos saturadas (selva lejos 20 %, templo sala 20 %, oro columnas 0 %), para que la figura se lea más clara
   pix:1,nat:'dia',semilla:1010,paso:'pixel',
   atm:{col:C.polvo,fuerza:0.06,pie:0},
   luzPersonajes:{calida:'#ff9a40',lado:1,fria:'#fff0b0'},
@@ -97,7 +98,7 @@ const def={
       vivo(){const d=ESC_def();if(!d)return;const k=kT(),gk=kOro();
         for(const c of d.capas){if(c.id==='selva cielo')continue;c.alfa=c.id.startsWith('selva')?1-k:c.id.startsWith('oro')?k*gk:k;}}},
     // 2 · selva lejana: troncos en la niebla y un templo escalonado a lo lejos
-    {id:'selva lejos',par:0.2,segunAmb:true,ancho:300,y:0,alto:G,pie:'auto',dibujar(g,w,h,R,c,a){const S=SV(a);
+    {id:'selva lejos',apagado:0.2,par:0.2,segunAmb:true,ancho:300,y:0,alto:G,pie:'auto',dibujar(g,w,h,R,c,a){const S=SV(a);
       for(let i=0;i<5;i++)P.R(g,150+i*10,112-i*8,110-i*20,8,S.lejos2); // templo escalonado lejano, chico
       P.R(g,194,68,22,4,S.lejos2);P.R(g,200,64,10,4,S.lejos2);
       for(let i=0;i<9;i++){const x=Math.floor(hsh(i*7.7)*w),ww=5+Math.floor(hsh(i*1.3)*6);P.R(g,x,0,ww,h,S.lejos);P.R(g,x,0,1,h,S.lejos2);}
@@ -119,7 +120,7 @@ const def={
         for(const[hx,hy]of HUECOS(60,52,34)){c2.globalAlpha=c.alfa*(0.26+0.14*p);c2.drawImage(ESC_glow(C.oroHi),X+hx-6,Y+hy-6,12,12);}
         c2.restore();c2.globalAlpha=c.alfa*(0.5+0.3*p);c2.fillStyle=C.oro;for(const[hx,hy]of HUECOS(60,52,34))c2.fillRect(X+hx,Y+hy,1,1);c2.globalAlpha=1;}},
     // 4 · TEMPLO: la sala del fondo en penumbra, con aberturas arriba y haces de sol
-    {id:'templo sala',par:0.25,ancho:300,y:-40,alto:G+40,pie:'auto',dibujar(g,w,h){
+    {id:'templo sala',apagado:0.2,par:0.25,ancho:300,y:-40,alto:G+40,pie:'auto',dibujar(g,w,h){
       P.escalones(g,w,h,[[0,C.sala],[50,C.sala],[90,'#26342e'],[130,C.salaHi],[170,C.lejosDk],[h,C.lejos]],4);
       // arcos lejanos
       for(let x=10;x<w;x+=58){P.R(g,x,96,40,h-96,C.lejosDk);P.R(g,x+8,110,24,h-110,'#2a3a32');P.disc(g,x+20,110,12,'#2a3a32');P.R(g,x,96,40,1,C.lejos);}
@@ -131,7 +132,7 @@ const def={
     {id:'templo columnas',par:0.5,ancho:256,y:0,alto:G,dibujar(g,w,h){sala(g,w,h,PAL_PIEDRA);},
       vivo(c2,ox,oy,c){antorchas(c2,ox,oy,c);}},
     // 6 · las mismas columnas en oro, que se prenden hacia el final
-    {id:'oro columnas',par:0.5,ancho:256,y:0,alto:G,alfa:0,dibujar(g,w,h){sala(g,w,h,PAL_ORO);}},
+    {id:'oro columnas',apagado:0,par:0.5,ancho:256,y:0,alto:G,alfa:0,dibujar(g,w,h){sala(g,w,h,PAL_ORO);}},
     // 7 · bruma alta (de noche) y polvo dorado al pie (regla 2)
     Object.assign(ESC_brumaAlta(C.brumaSelva,0.22),{id:'selva bruma alta'}),
     Object.assign(ESC_brumaAlta(C.polvo,0.22),{id:'templo bruma alta'}),

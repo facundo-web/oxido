@@ -153,11 +153,30 @@ function FRI_cubito(x,y,t){ // 4 × 4 con bisel, de vuelta en vuelta de 90°
   ctx.fillStyle='#c8e0ec';ctx.fillRect(X,Y,4,4);ctx.fillStyle='#ffffff';const[a,b]=[[0,0],[3,0],[3,3],[0,3]][k];ctx.fillRect(X+a,Y+b,1,1);
   ctx.fillStyle='#8ab0c8';const[c2,d]=[[3,3],[0,3],[0,0],[3,0]][k];ctx.fillRect(X+c2,Y+d,1,1);
 }
-function FRI_puertita(x,y,golpes){ // el escudo: puerta frigorífica chica de acero (tono medio-oscuro), con brillo en el canto, manija y burlete
-  const X=Math.round(x),Y=Math.round(y);ctx.fillStyle=FRI_K;ctx.fillRect(X-1,Y-1,6,17);ctx.fillStyle='#5a6478';ctx.fillRect(X,Y,4,15);
-  ctx.fillStyle='#6a7488';ctx.fillRect(X,Y,1,15); /* el canto, más bajo: pegado a la tinta, el claro quitaba margen al borde */ctx.fillStyle='#3a3e48';ctx.fillRect(X+3,Y,1,15);ctx.fillStyle='#22262e';ctx.fillRect(X,Y,4,1);ctx.fillRect(X,Y+14,4,1);
-  ctx.fillStyle='#9aa0ac';ctx.fillRect(X+2,Y+5,1,5);                                                     // la manija
-  if(golpes>0){ctx.fillStyle='#3a3e48';ctx.fillRect(X+1,Y+2,2,1);if(golpes>1)ctx.fillRect(X+2,Y+11,1,2);}   // abolladuras
+function FRI_puertita(x,y,golpes,op){ // el escudo: puerta frigorífica chica de acero (tono medio-oscuro), con manija y abolladuras
+  // Contorno de tinta COMPLETO de 1 unidad (regla de Hondo; el acero tocaba la pared directo y medía 1,89 contra el fondo) y luz de
+  // borde de 1 unidad por dentro del lado de la luz, con el color de luz de la misión (op.luz = LUZ_luz()); del otro lado, sombra.
+  op=op||{};const X=Math.round(x),Y=Math.round(y),fl=op.flash,luz=op.luz;
+  ctx.fillStyle=FRI_K;ctx.fillRect(X-1,Y-1,6,17);ctx.fillStyle=fl?'#e8f6ff':'#5a6478';ctx.fillRect(X,Y,4,15);
+  if(!fl){const izq=!luz||luz.lado==='izq',cl=luz?FRI_mezcla('#5a6478',luz.calida,0.55):'#6a7488';
+    ctx.fillStyle=cl;ctx.fillRect(izq?X:X+3,Y,1,15);ctx.fillStyle='#3a3e48';ctx.fillRect(izq?X+3:X,Y,1,15);
+    ctx.fillStyle='#22262e';ctx.fillRect(X,Y+14,4,1);ctx.fillStyle=luz?FRI_mezcla('#5a6478',luz.fria||luz.calida,0.35):'#6a7488';ctx.fillRect(X,Y,4,1);
+    ctx.fillStyle='#9aa0ac';ctx.fillRect(izq?X+2:X+1,Y+5,1,5);                                                 // la manija
+    if(golpes>0){ctx.fillStyle='#3a3e48';ctx.fillRect(X+1,Y+2,2,1);if(golpes>1)ctx.fillRect(X+2,Y+11,1,2);}}  // abolladuras
+}
+const FRI_mezcla=(a,b,t)=>{const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),A=h(a),B=h(b);
+  return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+// el escudo del soldado del frigorífico: se dibuja encima de la chapa de pieles.js (mismo lugar, 4 × 15 con su tinta).
+// Se envuelve drawSoldier una sola vez, al primer nivel (ya cargado todo); fuera del frigorífico no hace nada.
+let FRI_escudoHecho=false;
+function FRI_escudoEnganchar(){
+  // si pieles.js ya dibuja todos los escudos con tinta (PI_escudo, propuesta a Código del 13 dic), esto no hace falta
+  if(FRI_escudoHecho||typeof drawSoldier!=='function'||typeof PI_escudo==='function')return;FRI_escudoHecho=true;
+  const ds0=drawSoldier;drawSoldier=function(e){const r=ds0.apply(this,arguments);
+    try{if(e&&e.type==='shield'&&e.shp>0&&!e.flash&&typeof L!=='undefined'&&L&&L.theme==='frigorifico'){
+      const pose=rigPose(e,e.ph),y=e.y+pose.uy,sx=(e.face>0?e.x+7:e.x-2.5)+pose.ux;
+      FRI_puertita(sx,y+4,e.shp<=2?2:e.shp<=4?1:0,{flash:e.sflash,luz:typeof LUZ_luz==='function'&&LUZ.on?LUZ_luz():null});}}catch(err){}
+    return r;};
 }
 // ---------- el registro por tema ----------
 // Escenarios se registra por theme:'frigorifico'; la piel también: al empezar un nivel con ese tema (antes que pieles.js y
@@ -168,7 +187,7 @@ function FRI_registrar(i){
     if(typeof PA_FORMAS!=='undefined')PA_FORMAS[i]={head:FRI_PIEL.head,torso:FRI_PIEL.torso};
     if(typeof PI_DRON!=='undefined')PI_DRON[i]=FRI_dron;}catch(e){}
 }
-if(typeof ON_START!=='undefined')ON_START.unshift(()=>{try{if(typeof L!=='undefined'&&L&&L.theme==='frigorifico')FRI_registrar(levelIdx);}catch(e){}});
+if(typeof ON_START!=='undefined')ON_START.unshift(()=>{try{FRI_escudoEnganchar();if(typeof L!=='undefined'&&L&&L.theme==='frigorifico')FRI_registrar(levelIdx);}catch(e){}});
 // ---------- 3 · LA CÁMARA ----------
 // camina inclinada hacia adelante: cuadros corridos (arriba 2 px, al medio 1 px), nunca rotate
 function FRI_inclinada(src){const c=document.createElement('canvas');c.width=src.width+2;c.height=src.height;const g=c.getContext('2d');

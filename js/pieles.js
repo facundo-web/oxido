@@ -12,7 +12,7 @@ const PIELES=[
   {nombre:'Zona Óxido',sold:'Chatarrero',dron:'Dron oxidado',gran:'Tira tuercas',esc:'Puerta de auto'},
   {nombre:'Puerto Ceniza',sold:'Estibador',dron:'Gaviota mecánica',gran:'Tira barriles',esc:'Tapa de contenedor',
     pal:{h:'#2a3a5a',H:'#4a5e86',s:'#c98a5e',S:'#9a6440',e:'#1a1a1a',r:'#e0703a',v:'#e0703a',V:'#b04a20',p:'#3a4a5a',P:'#2a3442',b:'#2a2019'},
-    g:{v:'#5a7a3a',V:'#3e5a28'},sh:{v:'#6a7480',V:'#4a525c'},chapa:['#1a2a3a','#3a6a8a','#d9a43a'],muerte:['#cfd6e0','#e0703a'],son:'graznido'},
+    g:{v:'#5a7a3a',V:'#3e5a28'},sh:{v:'#6a7480',V:'#4a525c'},chapa:['#1a2a3a','#3a6a8a','#c08a48'],muerte:['#cfd6e0','#e0703a'],son:'graznido'},
   {nombre:'Pantano',sold:'Traje de goma',dron:'Libélula mutante',gran:'Tira frascos de barro',esc:'Tapa de tronco',
     pal:{h:'#c8b82a',H:'#f0e060',s:'#3a4a3a',S:'#2a3a2a',e:'#a6f05a',r:'#3a4a3a',v:'#c8b82a',V:'#9a8a1a',p:'#c8b82a',P:'#9a8a1a',b:'#2a2a2a'},
     g:{v:'#7a9a2a',V:'#5a7a1a'},sh:{v:'#8a8a3a',V:'#6a6a28'},chapa:['#2a1e10','#6a4a2a','#4a7a2a'],muerte:['#7ad040','#3a5a20'],son:'chapoteo'},
@@ -24,7 +24,7 @@ const PIELES=[
     g:{v:'#5a2a3a',V:'#3e1e28'},sh:{v:'#4a4a5a',V:'#34343e'},chapa:['#141418','#2a6a3a','#e8e8e8'],muerte:['#ffe066','#4a4a58'],son:'golpe',linterna:true},
   {nombre:'Ciudad de datos',sold:'Holograma',dron:'Cubo de píxeles',gran:'Tira bombas de código',esc:'Pantalla de luz',
     pal:{h:'#2a8ad0',H:'#aef4ff',s:'#5ac8f0',S:'#2a8ad0',e:'#ffffff',r:'#3ad8ff',v:'#2a9ad8',V:'#1a6aa8',p:'#2276b8',P:'#164a86',b:'#aef4ff'},
-    g:{v:'#9a4ad8',V:'#6a2aa8'},sh:{v:'#2ad8a8',V:'#1aa880'},chapa:['#0c1640','#3ad8ff','#ffffff'],muerte:['#3ad8ff','#aef4ff'],son:'bip',alfa:0.8},
+    g:{v:'#9a4ad8',V:'#6a2aa8'},sh:{v:'#2ad8a8',V:'#1aa880'},chapa:['#0c1640','#b4c4fa','#ffffff'],muerte:['#3ad8ff','#aef4ff'],son:'bip',alfa:0.8},
   {nombre:'Nave a la deriva',sold:'Casco espacial',dron:'Sonda de limpieza',gran:'Tira cápsulas',esc:'Compuerta',
     pal:{h:'#e8eef4',H:'#ffffff',s:'#9ad0ff',S:'#6aa6d8',e:'#ffffff',r:'#e07a2c',v:'#dfe6ee',V:'#a8b4c4',p:'#c8d0da',P:'#9aa4b2',b:'#5a6470'},
     g:{v:'#e0a02c',V:'#b07a1a'},sh:{v:'#a8b4c4',V:'#7a8696'},chapa:['#2a3240','#c8d0da','#e07a2c'],muerte:['#ffffff','#9ad0ff'],son:'sopla'},
@@ -36,7 +36,7 @@ const PIELES=[
     g:{v:'#7a5a9a',V:'#5a3e7a'},sh:{v:'#8a7aa8',V:'#6a5a88'},chapa:['#1e1428','#4a2e3a','#b9a3d8'],muerte:['#e0d8f4','#b9a3d8'],son:'uuh',alfa:0.82,flota:true},
   {nombre:'Templo perdido',sold:'Guardián del templo',dron:'Máscara de piedra',gran:'Tira máscaras',esc:'Escudo de piedra',
     pal:{h:'#8a7a5a',H:'#c8a84a',s:'#7a6a50',S:'#5a4a38',e:'#ffd84a',r:'#c8a84a',v:'#9a8a6a',V:'#7a6a4a',p:'#6a5a40',P:'#4a3e2c',b:'#3a3024'},
-    g:{v:'#7a5a2a',V:'#5a4018'},sh:{v:'#8a8070',V:'#6a6050'},chapa:['#2a2418','#8a8070','#e8b84a'],muerte:['#c8b890','#e8b84a'],son:'piedra'}];
+    g:{v:'#7a5a2a',V:'#5a4018'},sh:{v:'#8a8070',V:'#6a6050'},chapa:['#2a2418','#8a8070','#a87a48'],muerte:['#c8b890','#e8b84a'],son:'piedra'}];
 const PI_CACHE={};
 const piel=()=>PIELES[levelIdx]||PIELES[0];
 function PI_sets(i){
@@ -47,6 +47,18 @@ function PI_sets(i){
 }
 ON_START.push(()=>{const s=PI_sets(levelIdx);SPR.e=s.e;SPR.g=s.g;SPR.sh=s.sh;});
 
+// ---------- escudo: tinta completa de 1 unidad en las 11 misiones (Personajes, entrega 44; pedido de Dirección de Arte) ----------
+// Antes el borde era de media unidad y en las chapas no era tinta (el del frigorífico medía 1,89 contra el fondo). El tono
+// medio es el k2 de siempre; luz de borde del lado de la luz de la misión, sombra del otro, fila de arriba hacia la fría.
+const PI_TINTA='#17141f';
+function PI_mix(a,b,t){const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');}
+function PI_escudo(sx,y,k2,k3,shp,flash,luz){const X=Math.round(sx),Y=Math.round(y+4),R=(x,yy,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,yy,w,h);};
+  R(X-1,Y-1,6,17,PI_TINTA);R(X,Y,4,15,flash?'#e8f6ff':k2);if(flash)return;
+  const izq=!luz||luz.lado!=='der',cal=luz&&/^#[0-9a-f]{6}$/i.test(luz.calida)?luz.calida:'#ffffff',fr=luz&&/^#[0-9a-f]{6}$/i.test(luz.fria)?luz.fria:cal;
+  R(izq?X:X+3,Y,1,15,PI_mix(k2,cal,0.5));R(izq?X+3:X,Y,1,15,PI_mix(k2,PI_TINTA,0.35));
+  R(X,Y,4,1,PI_mix(k2,fr,0.3));R(X,Y+5,4,1,k3);
+  if(shp<=4){R(X+1,Y+2,1,5,PI_TINTA);R(X+2,Y+7,1,4,PI_TINTA);}}
+const PI_luz=()=>{try{return typeof LUZ_luz==='function'?LUZ_luz():null;}catch(e){return null;}};
 // ---------- dibujo encima del soldado: chapa del escudo, linterna, transparencia ----------
 const PI_drawSoldier0=drawSoldier;
 drawSoldier=function(e){
@@ -60,10 +72,8 @@ drawSoldier=function(e){
   if(p.alfa||p.flota)ctx.restore();
   if(e.flash)return;
   // chapa del escudo de este lugar (mismo lugar y tamaño que la de siempre)
-  if(p.chapa&&e.type==='shield'&&e.shp>0){const pose=rigPose(e,e.ph),y=e.y+pose.uy,sx=(e.face>0?e.x+7:e.x-2.5)+pose.ux,[k1,k2,k3]=p.chapa;
-    ctx.fillStyle=k1;ctx.fillRect(q(sx-0.5),q(y+3.5),4.5,15);ctx.fillStyle=e.sflash?'#e8f6ff':k2;ctx.fillRect(q(sx),q(y+4),3.5,14);
-    ctx.fillStyle=k3;ctx.fillRect(q(sx),q(y+9),3.5,1.2);ctx.fillStyle='rgba(255,255,255,0.3)';ctx.fillRect(q(sx),q(y+4),1,14);
-    if(e.shp<=4){ctx.fillStyle=k1;ctx.fillRect(q(sx+1),q(y+6),0.8,5);ctx.fillRect(q(sx+1.8),q(y+11),0.8,4);}}
+  if(p.chapa&&e.type==='shield'&&e.shp>0){const pose=rigPose(e,e.ph),y=e.y+pose.uy,sx=(e.face>0?e.x+7:e.x-2.5)+pose.ux,[,k2,k3]=p.chapa;
+    PI_escudo(sx,y,k2,k3,e.shp,!!e.sflash,PI_luz());}
   // linterna en la frente: foco de píxeles (3 × 3, centro claro, con tinta) con halo, y un cono de luz chico en escalones
   // de 3 px que suma luz (sin bordes suaves). En la pasada de tinta de arte-luz el cono no se dibuja (es transparente).
   if(p.linterna&&!e.dying){const pose=rigPose(e,e.ph),cx=Math.round(e.x+4+pose.ux),y=Math.round(e.y+pose.uy),f=e.face,lx=f>0?cx+2:cx-4,ly=y+1,cy=ly+1;

@@ -34,7 +34,7 @@ function drawPlane(a){
   ctx.fillStyle='#1d2416';ctx.fillRect(x-4,y+4,3,4);ctx.fillRect(x+4,y+4,3,4);
   const pw=(T>>1)%2?5:2;ctx.fillStyle='rgba(230,230,230,0.7)';ctx.fillRect(x+20,y+2-pw,1,pw*2);
 }
-// El avión se pide desde la rueda de armas (rueda.js: mantener S, △ o L1, o la tecla 6).
+// El avión se pide desde la rueda de armas (rueda.js: mantener S, [arma] o L1, o la tecla 6).
 // Lo paga el que lo pide (o un avión gratis compartido). P.ah ya no se usa (queda en 0: la barrita no aparece).
 const AIR_HOLD=36,AIR_TAP=12;
 // cómo se pide el avión, según el control de ese jugador: en el teclado la tecla 6 (directa); con joystick o en la

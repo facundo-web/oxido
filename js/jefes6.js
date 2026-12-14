@@ -325,7 +325,7 @@ function J6_pantallaFlota(x,y,fake,warn,b,hitT,fl){
   J6_cara(x-10+jx,y-8,20,15,b.mode==='rafT'||b.mode==='raf',fake,fl,b);
   // antenitas y luz de abajo
   ctx.fillStyle=fake?'#3a2470':M6_C.cianO;ctx.fillRect(x-6+jx,y+10,2,2);ctx.fillRect(x+4+jx,y+10,2,2);
-  if(hitT>0){ctx.fillStyle=`rgba(176,106,255,${hitT/10})`;ctx.fillRect(x-14,y-11,28,22);txt('✕',x,y-18,5,'#c08aff','center',false);}
+  if(hitT>0){ctx.fillStyle=`rgba(176,106,255,${hitT/10})`;ctx.fillRect(x-14,y-11,28,22);ctx.fillStyle='#c08aff';for(let i=0;i<5;i++){ctx.fillRect(x-2+i,y-17+i,1,1);ctx.fillRect(x+2-i,y-17+i,1,1);}}
 }
 
 // ===== registro en BOSSES (sin índice fijo: el de esta misión) =====

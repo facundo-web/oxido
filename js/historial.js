@@ -312,9 +312,9 @@ function histUpdate(){
 }
 // ================== dibujo ==================
 const HIST_COLS=5,HIST_ROWS=5;let HIST_top=0;
-function HIST_tw(s,size){return txtW(s,size);} // mide también los íconos ✕ ○ □ △ (base.js)
-// volver: ESC con teclado; con joystick, el botón de granada (○, B o A), que acá también vuelve
-const HIST_back=()=>onTouch()?'○':onPad()?btn('bomb'):'ESC/⌫';
+function HIST_tw(s,size){return txtW(s,size);} // mide también los íconos [salto] [granada] [bala] [arma] (base.js)
+// volver: ESC con teclado; con joystick, el botón de granada ([granada], B o A), que acá también vuelve
+const HIST_back=()=>onTouch()?ICO.volver:onPad()?btnMenu('bomb'):'ESC/⌫';
 function HIST_wrap(s,size,maxW){const out=[];let line='';
   for(const w of s.split(' ')){const t=line?line+' '+w:w;if(line&&HIST_tw(t,size)>maxW){out.push(line);line=w;}else line=t;}
   if(line)out.push(line);return out;}
@@ -482,10 +482,10 @@ function HIST_drawName(){
   const pad=onPad(),kbL='TECLADO: letras · ⌫ borrar · ENTER listo';
   ctx.fillStyle='rgba(18,12,24,0.75)';ctx.fillRect(40,104,240,21);
   if(typeof zona==='function')zona(40,104,240,21,{clic:RA_enter}); // mouse: listo
-  if(onTouch())txt('ESCRIBIR: teclado del celular · flechas: letra · ○ borrar · ✕ listo',W/2,111,5,'#ffe08a','center',false);
+  if(onTouch())txt('ESCRIBIR: teclado del celular · flechas: letra · '+ICO.volver+' borrar · '+ICO.ok+' listo',W/2,111,5,'#ffe08a','center',false);
   else if(!padsOn)txt(kbL,W/2,111,5,'#ffe08a','center',false);
   else{txt(kbL,W/2,107,5,pad?'#aaa':'#ffe08a','center',false);
-    txt('JOYSTICK: ↑ ↓ letra · ← → mover · '+btn('bomb','pad')+' borrar · '+btn('ok','pad')+' listo',W/2,115,5,pad?'#ffe08a':'#aaa','center',false);}
+    txt('JOYSTICK: ↑ ↓ letra · ← → mover · '+btnMenu('bomb','pad')+' borrar · '+btn('ok','pad')+' listo',W/2,115,5,pad?'#ffe08a':'#aaa','center',false);}
   // tu fila entre la de arriba y la de abajo, con el nombre que vas escribiendo
   const list=HIST.records,r0=Math.max(0,Math.min(n.r.rank-1,list.length-3)),nr=Math.min(3,list.length);
   ctx.fillStyle='rgba(18,12,24,0.8)';ctx.fillRect(66,129,188,nr*10+3);

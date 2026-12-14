@@ -27,6 +27,7 @@ const y0L=24;                    // la capa lejana empieza en y 24
 
 // ---------- definición ----------
 const def={
+  apagado:0.15, // C6: capas medias un 15 % menos saturadas (haces 0 %), para que la figura se lea más clara
   pix:1,nat:'tarde',semilla:808,paso:'pixel',
   atm:{col:C.niebla,fuerza:0.03,pie:0.02},
   luzPersonajes:{calida:'#e8f0a0',lado:1,fria:'#a0c0c0'},
@@ -92,7 +93,7 @@ const def={
       for(let x=0;x<w;x+=11+Math.floor(hsh(x)*12)){const hh=14+Math.floor(hsh(x*1.3)*24);for(let i=0;i<5;i++){const a=-Math.PI/2+(i-2)*0.42;const ex=x+Math.round(Math.cos(a)*hh*0.9),ey=h-Math.round(hh*Math.abs(Math.sin(a))*0.95);P.line(g,x,h-1,ex,ey,i%2?C.cerca:C.cercaHi);if(i>=3)P.R(g,ex,ey,1,1,C.calido);}}
       P.R(g,0,h-5,w,5,C.cerca);}},
     // 6b · haces de sol entre las hojas (#e8f0a0), en escalones de 4 px, delante de los árboles y detrás de la capa de juego
-    {id:'haces',par:0.35,ancho:420,y:0,alto:G,niebla:0,dibujar(g,w,h){
+    {id:'haces',apagado:0,par:0.35,ancho:420,y:0,alto:G,niebla:0,dibujar(g,w,h){
       for(const[x0,ww]of[[60,12],[210,9],[330,14]])for(let y=0;y<h;y+=4){const t=y/h,x=Math.round(x0+y*0.45);g.globalAlpha=0.26*(1-t*0.5);P.R(g,x,y,Math.round(ww+4+t*12),4,C.sol);}
       g.globalAlpha=1;}},
     // 7 · bruma (regla 2): alta tenue y al pie, verde grisácea de valle

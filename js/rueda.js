@@ -1,6 +1,6 @@
 'use strict';
 // Óxido · Rueda de armas
-// La tecla de arma (TAB en el teclado · △ en el joystick · △ en la pantalla):
+// La tecla de arma (TAB en el teclado · [arma] en el joystick · [arma] en la pantalla):
 //   tocar = la siguiente arma (como siempre) · mantener ~0,25 s = abre la rueda.
 // Q / E del teclado (esquema WASD): tocar = arma anterior / siguiente (al apretar) · mantener = abre la rueda.
 // Con la rueda abierta el juego va en cámara lenta (no se pausa). Flechas (y la cruz del joystick): cada toque pasa al
@@ -115,7 +115,7 @@ ON_START.push(ruCerrar);
 // OXIDO_RUEDA.apuntar(ang, j)   → ángulo de la palanca en radianes (0 = derecha, π/2 = abajo); null = usar las flechas
 // OXIDO_RUEDA.elegir(cual, j)   → elige directo: 'pistol' 'heavy' 'shotgun' 'flame' 'rocket' 'avion' (o 1–6)
 // OXIDO_RUEDA.items             → los gajos, en orden (índice + 1 = tecla)
-// Abrir y cerrar no hace falta: △ en pantalla manda la acción 'air'; mantenerla abre la rueda y soltarla confirma.
+// Abrir y cerrar no hace falta: [arma] en pantalla manda la acción 'air'; mantenerla abre la rueda y soltarla confirma.
 window.OXIDO_RUEDA={
   items:RU_ITEMS.slice(),
   abierta:(j=0)=>ruAbiertaDe(j),
@@ -124,7 +124,7 @@ window.OXIDO_RUEDA={
 };
 // ---------- cambio rápido de arma, en cualquier modo de rueda ----------
 // L1 / R1 del joystick: anterior / siguiente. En el celular, tactil.js llama a OXIDO_RUEDA.cambiar(±1) cuando se desliza
-// el dedo sobre △ (con RUEDA: TOCAR, tocar △ abre o cierra la rueda). Igual que el toque corto de MANTENER: salta las
+// el dedo sobre [arma] (con RUEDA: TOCAR, tocar [arma] abre o cierra la rueda). Igual que el toque corto de MANTENER: salta las
 // armas que no tenés, suena y no hace nada si vas en la CHATARRA.
 // (se suma al objeto de arriba: no se reemplaza, así tactil.js sigue teniendo abierta, apuntar, elegir e items)
 window.OXIDO_RUEDA.cambiar=function(dir,j=0){const p=players[j];if(!p||p.dead||p.ride||state!=='play'||winT)return false;

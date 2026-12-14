@@ -45,6 +45,7 @@ function cabana(g,x,base,col,dk,c,ven){
 }
 const BRUMA_PIE={noche:0.56,lluvia:1.0,amanecer:0.58,tarde:0.58,dia:0.52,otra:0.55}; // fuerza de la meseta de bruma al pie (se ajusta midiendo)
 const def={
+  apagado:0.15, // C6: capas medias un 15 % menos saturadas (lejos 2 20 %), para que la figura se lea más clara
   // frente del canal del desagüe: velo leve, gotas verdes y la losa (gancho L.drawTunnelFront)
   tunelFrente(t,d){if(t.k!=='canal')return false;const x=Math.round(t.x),w=Math.round(t.w),iy=Math.round(t.y)+9;
     ctx.fillStyle='rgba(8,20,10,0.16)';ctx.fillRect(x,iy,w,G-iy);ctx.fillStyle='rgba(8,20,10,0.28)';ctx.fillRect(x,iy,w,3);
@@ -79,7 +80,7 @@ const def={
       for(let x=6;x<w;x+=14+Math.floor(R()*20))arbol(g,x,60,18+Math.floor(R()*26),C.lejos,null,Math.floor(R()*9),true);
       P.banda(g,w,30,62,C.niebla,0,0.35);}},
     // 3 · lejos 2: la planta química (tanques, chimeneas con humo quieto, una baliza verde)
-    {id:'lejos 2',par:0.18,ancho:760,y:50,alto:G-50,pie:'auto',nieblaPie:0,luces:[{x:150,y:24,r:5,col:'#a8e070',fuerza:0.5,tipo:'neon'},{x:520,y:30,r:5,col:'#a8e070',fuerza:0.5,tipo:'neon'}],
+    {id:'lejos 2',apagado:0.2,par:0.18,ancho:760,y:50,alto:G-50,pie:'auto',nieblaPie:0,luces:[{x:150,y:24,r:5,col:'#a8e070',fuerza:0.5,tipo:'neon'},{x:520,y:30,r:5,col:'#a8e070',fuerza:0.5,tipo:'neon'}],
       dibujar(g,w,h,R){
         P.R(g,0,78,w,h-78,C.plantaDk);
         for(const[x,k]of[[60,0],[140,1],[230,0],[420,0],[510,1],[600,0]]){

@@ -99,12 +99,12 @@ function ESC_normalizar(def){
     oscPersonajes:def.oscPersonajes??0.35,semilla:def.semilla||1,paso:def.paso||'fino',
     luzPersonajes:def.luzPersonajes||null,sombra:def.sombra||'#05040c',piso:def.piso||null,decor:def.decor||null,
     plat:def.plat||null,cobertura:def.cobertura||null,tunelFrente:def.tunelFrente||null,caja:def.caja||null,bajo:def.bajo||null,
-    extras:def.extras||null,halosAltos:def.halosAltos||null,oscPiso:def.oscPiso,extrasNivel:null,extrasPartida:-1,sprites:new Map()};
+    extras:def.extras||null,apagado:Math.max(0,Math.min(0.3,def.apagado||0)),halosAltos:def.halosAltos||null,oscPiso:def.oscPiso,extrasNivel:null,extrasPartida:-1,sprites:new Map()};
   (def.capas||[]).forEach((c,i)=>{
     const cielo=!!c.cielo,par=c.par??(cielo?0:0.5),y=c.y??0;
     d.capas.push({i,id:c.id||'capa'+i,cielo,par,parY:c.parY??par,ancho:c.ancho||W,y,alto:c.alto||Math.max(1,GROUND-y),
       dibujar:c.dibujar,vivo:c.vivo||null,niebla:c.niebla,nieblaPie:c.nieblaPie,pie:c.pie||null,alfa:c.alfa??1,
-      luces:c.luces||null,lucesEncima:!!c.lucesEncima,segunAmb:!!c.segunAmb,protegida:c.protegida??(c.id==='bruma'),paso:c.paso||d.paso,base:null,fin:null,sucio:true,ambBase:''});
+      luces:c.luces||null,lucesEncima:!!c.lucesEncima,segunAmb:!!c.segunAmb,protegida:c.protegida??(c.id==='bruma'),media:c.media??(!cielo&&par>=0.3&&par<1),apagado:c.apagado,paso:c.paso||d.paso,base:null,fin:null,sucio:true,ambBase:''});
   });
   // última capa lejana: después de ella va el clima (nubes, niebla). Se marca con clima:true o es la última con par < 0,25
   d.ultLejos=d.capas.find((c,i)=>(def.capas[i]||{}).clima)||d.capas.filter(c=>c.par<0.25).pop()||d.capas[0]||null;
@@ -182,6 +182,11 @@ function ESC_hornearFin(d,c,a){
   if(!f||f.width!==b.width||f.height!==b.height){f=ESC_lienzo(b.width,b.height);c.fin=f;}
   const g=f.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;
   g.clearRect(0,0,f.width,f.height);g.drawImage(b,0,0);
+  // apagado de la banda de acción (C6): la capa media pierde d.apagado de saturación (una capa puede traer su propio apagado:) hacia su propia luminancia,
+  // sin cambiar el tono; el color lo ponen después la niebla y el tinte de la hora de la misión
+  const apg=c.cielo||c.protegida?0:Math.max(0,Math.min(0.3,c.apagado??(c.media?d.apagado:0)));
+  if(apg>0){g.globalCompositeOperation='saturation';g.globalAlpha=apg;g.fillStyle='#808080';
+    g.fillRect(0,0,f.width,f.height);g.globalCompositeOperation='destination-in';g.globalAlpha=1;g.drawImage(b,0,0);g.globalCompositeOperation='source-over';}
   const prof=c.cielo?0:ESC_prof(c.par);
   if(!c.cielo&&!c.sinNiebla&&!c.protegida){
     const col=a.nieblaCol||d.atm.col,n=Math.min(1,(c.niebla??d.atm.fuerza*prof)+a.nieblaMas*prof);
@@ -237,7 +242,9 @@ function ESC_fondo(){
     if(c.paso==='pixel'){x0=Math.round(x0);oy=Math.round(oy);}else{x0=q(x0);oy=q(oy);}
     {const al=c.alfa*(ESC.limpio&&/bruma|niebla/.test(c.id)?0.5:1);if(al<1)ctx.globalAlpha=al;} // créditos: la bruma a la mitad
     if(c.cielo&&c.colTop&&oy>top){ctx.fillStyle=c.colTop;ctx.fillRect(-1,top,ancho,oy-top+0.5);}
-    for(let x=x0;x<VW+1;x+=c.ancho)ctx.drawImage(c.fin,x,oy,c.ancho,c.alto);
+    // cielos: si la vista es más ancha que la capa (arenas en 1440 sin retina: 360 de mundo), el cuadro siguiente va en
+    // espejo: la unión es continua aunque el cielo no repita (M2 dejaba una costura en las nubes) (Dirección de Arte, 13 dic)
+    {let n=Math.round((x0-ox)/c.ancho);for(let x=x0;x<VW+1;x+=c.ancho,n++){if(c.cielo&&(n&1)){ctx.save();ctx.translate(x+c.ancho,oy);ctx.scale(-1,1);ctx.drawImage(c.fin,0,0,c.ancho,c.alto);ctx.restore();}else ctx.drawImage(c.fin,x,oy,c.ancho,c.alto);}}
     const pie=c.cielo||c.pie==='auto'?c.colBot:c.pie;
     if(pie&&oy+c.alto<bot){ctx.fillStyle=pie;ctx.fillRect(-1,oy+c.alto-0.5,ancho,bot-(oy+c.alto)+0.5);}
     ctx.globalAlpha=1;
@@ -297,7 +304,7 @@ let ESC_OSC=null;
 const ESC_OSC_RES=0.5; // media resolución: se suaviza al copiar
 function ESC_oscArmar(vis,a){
   const e=ESC_OSC_RES,w=Math.ceil((VW+4)*e),h=Math.ceil((VH+4)*e);
-  if(!ESC_OSC||ESC_OSC.width<w||ESC_OSC.height<h)ESC_OSC=ESC_lienzo(Math.ceil((W+4)*e),Math.ceil((H+4)*e));
+  if(!ESC_OSC||ESC_OSC.width<w||ESC_OSC.height<h)ESC_OSC=ESC_lienzo(Math.max(w,Math.ceil((W+4)*e)),Math.max(h,Math.ceil((H+4)*e))); /* con la vista más ancha que 320 (arenas en 1440 sin retina: 360) el lienzo de W+4 dejaba una costura en el cielo */
   const g=ESC_OSC.getContext('2d'),x0=camX-2,y0=camY-2;
   g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,ESC_OSC.width,ESC_OSC.height);
   g.fillStyle=a.oscCol;g.fillRect(0,0,w,h);

@@ -92,6 +92,7 @@ const def={
   halosAltos:{col:'#9aa4cc',a:0.92,r:20,plano:true,alto:40}, // de noche, luz suave detrás de las plataformas altas (regla de Arte)
   pix:1,nat:'tarde',semilla:11,paso:'pixel', // las capas de fondo avanzan de a píxel entero (la suavidad la da la cámara)
   atm:{col:C.niebla,fuerza:0.03,pie:0},
+  apagado:0.15, // C6: la capa media (medio y chatarra) un 15 % menos saturada (y lejos 2 un 20 %), para que la figura se lea más clara
   luzPersonajes:{calida:'#ffc07a',lado:-1,fria:'#b8ccff'},
   sombra:'#05040c',
   oscPersonajes:0.3,
@@ -124,7 +125,7 @@ const def={
       P.banda(g,w,40,70,C.niebla,0,0.3);
       P.cresta(g,w,72,16,170,C.lejos2,1.2);}},
     // 3 · lejos 2: ciudad de chatarra con 5 % de ventanas y niebla encima
-    {id:'lejos 2',par:0.18,ancho:720,y:90,alto:G-90,pie:'auto',nieblaPie:0,dibujar(g,w,h,R){
+    {id:'lejos 2',par:0.18,apagado:0.2,ancho:720,y:90,alto:G-90,pie:'auto',nieblaPie:0,dibujar(g,w,h,R){
       P.siluetas(g,w,R,46,8,26,C.ciudad,0.05,C.ciudadVen,[10,22]);
       P.banda(g,w,20,50,C.niebla,0,0.35);}},
     // 4 · medio: edificios rotos con ventanas cálidas y dos grúas torre

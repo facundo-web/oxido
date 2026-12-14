@@ -125,6 +125,7 @@ function firme(c2,f,bot){ // lugar firme: cemento con franja negra y ámbar (ac�
 
 // ---------- definición ----------
 const def={
+  apagado:0.15, // C6: capas medias un 15 % menos saturadas (estantes lejos 20 %), para que la figura se lea más clara
   pix:1,nat:'dia',semilla:1212,paso:'pixel',
   atm:{col:C.vapor,fuerza:0.04,pie:0},
   luzPersonajes:{calida:'#ffb46a',lado:-1,fria:'#d8e8f0'},
@@ -142,7 +143,7 @@ const def={
     // 2 · vapor frío en franjas entre capas
     {id:'vapor lejos',par:0.2,ancho:W,y:40,alto:G-40,niebla:0,dibujar(g,w,h){for(const[y0,a]of[[40,0.18],[86,0.22]])for(let y=0;y<14;y++){g.globalAlpha=a*Math.sin(Math.PI*y/14);P.R(g,0,y0+y,w,1,C.vapor);}g.globalAlpha=1;}},
     // 2b · segunda fila de estanterías, más lejos, más chica y más clara en el vapor
-    {id:'estantes lejos',par:0.24,ancho:300,y:0,alto:G,pie:'auto',niebla:0.25,dibujar(g,w,h){estantesLejos(g,w,h);}},
+    {id:'estantes lejos',apagado:0.2,par:0.24,ancho:300,y:0,alto:G,pie:'auto',niebla:0.25,dibujar(g,w,h){estantesLejos(g,w,h);}},
     {id:'vapor medio',par:0.3,ancho:W,y:60,alto:G-60,niebla:0,dibujar(g,w,h){for(const[y0,a]of[[18,0.2],[60,0.16]])for(let y=0;y<12;y++){g.globalAlpha=a*Math.sin(Math.PI*y/12);P.R(g,0,y0+y,w,1,C.vapor);}g.globalAlpha=1;}},
     // 3 · estanterías altas con lo robado (bicis, relojes, televisores, lámparas, sillas)
     {id:'estantes',par:0.4,ancho:360,y:0,alto:G,pie:'auto',niebla:0.06,dibujar(g,w,h){estanteria(g,w,h);}},

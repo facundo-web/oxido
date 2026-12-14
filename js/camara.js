@@ -6,7 +6,7 @@
 // · Si hay voladores cerca, sube un poco para que los drones no aparezcan de golpe por arriba.
 // · En las arenas de jefe (grande o chico) el zoom se abre hasta ver la arena entera, con una transición suave.
 // · camY nunca sale de 0…H-VH: con zoom no se ve nada que antes no se viera.
-const ZOOM_GRANDE=1.35;
+const ZOOM_GRANDE=1.6; /* antes 1,35 (en pantalla daba 1,25–1,33); 1,6 da 1,5 en 1280 y 1,556 en 1440, con y sin retina (Dirección de Arte, 13 dic) */
 let tamano=store.get('oxido-tamano')==='normal'?'normal':'grande';
 let ZOOM=1,VW=W,VH=H,camY=0;
 // VH nunca pasa de H: si el lienzo es más alto que el mundo con este zoom (arena de jefe en 16:10), quedan barras (camOY)
@@ -16,7 +16,8 @@ function setZoom(z){ZOOM=z;VW=W/z;VH=Math.min(H,HC/z);}
 function altoMax(){return tamano==='grande'&&!(navigator.maxTouchPoints>0)?Math.floor(H*ZOOM_GRANDE):H;}
 // si el mundo no llena el alto del lienzo (zoom abierto en una arena, o los menús), se centra con barras: este es el corrimiento
 const camOY=()=>Math.max(0,(HC-H*ZOOM)/2);
-const zoomBase=()=>tamano==='grande'?ZOOM_GRANDE:1;
+const ZOOM_GRANDE_TACTIL=1.35; /* en táctil, el de antes: con 1,6 se veía un 18 % menos de camino antes de los botones de la derecha (Publicación y Dirección de Arte, 13 dic) */
+const zoomBase=()=>tamano==='grande'?(navigator.maxTouchPoints>0?ZOOM_GRANDE_TACTIL:ZOOM_GRANDE):1;
 // de coordenadas del mundo a coordenadas del HUD (para lo que vuela al marcador)
 // del mundo al HUD. Con la grilla nítida entera (base.js, GN) el mundo va a N px de pantalla por unidad, no a S×ZOOM:
 // HZ() es la escala que de verdad se ve (lo que se ubica sobre el mundo no se corre)

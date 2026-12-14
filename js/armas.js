@@ -52,7 +52,7 @@ function fire(){
   if(w==='pistol'||w==='heavy'||w==='shotgun')parts.push({k:'shell',x:cx,y:p.y+8,vx:-p.face*rand(0.6,1.3),vy:rand(-2.3,-1.2),g:0.18,life:rand(45,60),maxl:60,col:w==='shotgun'?'#d93a2b':'#e8c25a'});
   if(w!=='pistol'){p.weapons[w]--;if(p.weapons[w]<=0){delete p.weapons[w];if(typeof simpleDe==='function'&&simpleDe(p.slot))simVolverArma(p);else{nextWeapon();if(p.weapon==='harpoon')nextWeapon();}setBanner('SIN MUNICIÓN',50);}}
 }
-function prevWeapon(){ // la anterior que tengas (L1, deslizar a la izquierda sobre △)
+function prevWeapon(){ // la anterior que tengas (L1, deslizar a la izquierda sobre [arma])
   const i=WORDER.indexOf(P.weapon),n=WORDER.length;
   for(let k=1;k<=n;k++){const w=WORDER[(i-k+n*2)%n];if(w==='pistol'||P.weapons[w]>0){P.weapon=w;return;}}
 }

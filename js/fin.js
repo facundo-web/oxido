@@ -7,7 +7,7 @@
 //    llegaste contra tu mejor, la meta próxima y los botones OTRA VEZ / MENÚ. Las estadísticas, detrás de VER DETALLE.
 //    Si el puntaje entra en el ranking, antes se escribe el nombre (historial.js) y después se vuelve acá.
 // Reglas: nada en 0 ni datos que no cambian nada; textos enteros; todo con mouse; el fondo tapa el mundo y el HUD.
-// Teclas: ← → eligen, ENTER/✕ confirma, ESC: TERMINAR (en A) o MENÚ (en B). Respeta TEXTO GRANDE (TXT_k, si existe).
+// Teclas: ← → eligen, ENTER/[salto] confirma, ESC: TERMINAR (en A) o MENÚ (en B). Respeta TEXTO GRANDE (TXT_k, si existe).
 // Prefijo FIN_.
 let FIN_sel=0,FIN_det=false,FIN_desde=0,FIN_dat=null;
 // ---------- oferta de AYUDAS (Investigación, propuestas.md): 3 muertes en el mismo tramo ----------

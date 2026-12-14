@@ -8,7 +8,7 @@
 // logros nuevos como íconos chicos con "+N LOGROS" (sacados de la cola de historial.js, así no salen dos veces). Abajo,
 // chico: "SIGUIENTE: MISIÓN n · NOMBRE" con una barrita fina (5,5 s) y las teclas del control que se usa. Al llenarse
 // pasa SOLA a la misión siguiente: el personaje entra por la izquierda. Blanco más dos colores (acento y gris).
-// ENTER, ✕ o un clic adelantan. ESC abre la pausa de siempre (desde ahí se puede salir al menú).
+// ENTER, [salto] o un clic adelantan. ESC abre la pausa de siempre (desde ahí se puede salir al menú).
 // Al terminar un mundo (misiones 3, 6 y 9) dice "¡MUNDO n COMPLETO!". Movimiento reducido: fundidos en vez de pop.
 // La misión 10 (la última de la vuelta) no pasa por acá: mantiene su festejo y la pantalla de fin de siempre.
 // Prefijo MC_.
@@ -42,7 +42,7 @@ function MC_paso(){
   m.logros.forEach((l,i)=>{if(m.t-50>85+i*10)l.t++;}); // después del avance, de a uno
   const dur=MC_BARRA+Math.max(0,m.logros.length-2)*MC_LOGRO_EXTRA;
   if(m.t>95)m.barra=Math.min(1,m.barra+1/dur);
-  // adelantar: ENTER, ✕ (salto) o clic (zona de la placa); no en los primeros cuadros, así un disparo apretado no la saltea
+  // adelantar: ENTER, [salto] (salto) o clic (zona de la placa); no en los primeros cuadros, así un disparo apretado no la saltea
   if(m.t>95&&(pressed.start||pressed.jump||(typeof pressed2!=='undefined'&&(pressed2.start||pressed2.jump))))m.barra=1;
   if(m.barra>=1)m.ir=true; // juego.js pasa a la misión siguiente al empezar el próximo cuadro (no en el medio de este)
   return true;
@@ -111,7 +111,7 @@ ON_HUD.push(()=>{
   const sig=m.sig?tx(TX.cumplida.siguiente,{n:levelIdx+2,nombre:(m.sig.short||m.sig.name).replace(/^\d+\s*·\s*/,'')}):'';
   if(t>=40){txt(sig,W/2,ySig,Math.round(4*tk),MC_GRIS,'center',false);
   ctx.fillStyle='rgba(255,255,255,0.18)';ctx.fillRect(W/2-50,yK-3,100,1);ctx.fillStyle=MC_ACENTO;ctx.fillRect(W/2-50,yK-3,100*m.barra,1);}
-  if(t>45){const sg=onTouch()?TX.cumplida.toca:onPad()?btn('jump'):btn('start'),pa=onTouch()?'II':onPad()?btn('opt'):btn('back');
+  if(t>45){const sg=onTouch()?TX.cumplida.toca:onPad()?btnMenu('jump'):btn('start'),pa=onTouch()?'II':onPad()?btn('opt'):btn('back');
     txt(tx(TX.cumplida.seguir,{tecla:sg})+'  ·  '+tx(TX.cumplida.pausa,{tecla:pa}),W/2,yK,Math.round(4*tk),'#ffffff','center',false);}
   if(typeof zona==='function')zona(0,28,W,HC-28,{clic:MC_adelantar});
 });

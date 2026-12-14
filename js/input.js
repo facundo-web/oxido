@@ -68,8 +68,8 @@ function toggleFull(){try{if(document.fullscreenElement)document.exitFullscreen(
 // ---------- joysticks (DualSense u otro con mapeo "standard") ----------
 // Jugador 1: teclado + todos los joysticks que no son del jugador 2.
 // Jugador 2: un solo joystick (p2Pad = su índice en el Gamepad API; -1 = no hay jugador 2).
-// En la pantalla de personaje, ✕ en un joystick libre suma al jugador 2 (lo maneja updSelect en hud.js);
-// ✕ en el joystick del jugador 1 (o si hay uno solo y lo usa él) juega.
+// En la pantalla de personaje, [salto] en un joystick libre suma al jugador 2 (lo maneja updSelect en hud.js);
+// [salto] en el joystick del jugador 1 (o si hay uno solo y lo usa él) juega.
 let p2Pad=-1,p2Join=-1,padSt2={},padsOn=0;
 const pressed2={},padOld={};
 // joystick que se desconecta en plena partida: se pausa (padLost: 0 nada, 1 el del jugador 1, 2 el del jugador 2; negativo = ya volvió)
@@ -114,7 +114,7 @@ function pollPad(){
       continue;
     }
     for(const k in st)if(st[k])st1[k]=true;
-    // ✕ de un joystick libre = sumar al jugador 2; en el joystick del jugador 1 (o con uno solo), ✕ juega
+    // [salto] de un joystick libre = sumar al jugador 2; en el joystick del jugador 1 (o con uno solo), [salto] juega
     const free=padJoins(gp.index);
     for(const k in st)if(edge(k)){
       if(free&&(k==='jump'||k==='start')){if(k==='jump')p2Join=gp.index;continue;}
@@ -148,7 +148,7 @@ const RU_DIRS={left:1,right:1,up:1,down:1};
 const held=a=>typeof MC_manda==='function'&&MC_manda()?(a==='shoot'&&typeof ACC!=='undefined'&&ACC.disparo==='alternado'?(ACC_fuegoAlt(),false):MC_held(a)): // (con ALTERNADO, el toque cuenta aunque el personaje vaya caminando solo)
   a==='shoot'&&typeof ACC!=='undefined'&&ACC.disparo==='alternado'?ACC_fuegoAlt():RU_DIRS[a]&&typeof ruAbiertaDe==='function'&&ruAbiertaDe(inSlot)?false:typeof simpleDe==='function'&&P&&simpleDe(inSlot)?simHeld(a):heldRaw(a);
 const tapped=a=>typeof MC_manda==='function'&&MC_manda()?MC_tapped(a):typeof simpleDe==='function'&&P&&simpleDe(inSlot)?simTapped(a):inSlot?!!pressed2[a]:!!pressed[a];
-// el joystick i, en la pantalla de personaje, suma al jugador 2 con ✕: no es el del jugador 1 (dev1)
+// el joystick i, en la pantalla de personaje, suma al jugador 2 con [salto]: no es el del jugador 1 (dev1)
 const padJoins=i=>state==='select'&&p2Pad<0&&i!==dev1;
 // hay un joystick libre para sumar al jugador 2 (ni el del jugador 2 ni el del jugador 1)
 const padFree=()=>{for(const i of padSeen)if(i!==p2Pad&&i!==dev1)return true;return false;};
@@ -157,13 +157,14 @@ const padFree=()=>{for(const i of padSeen)if(i!==p2Pad&&i!==dev1)return true;ret
 // Desconocido con mapeo 'standard': símbolos de PlayStation. El mapeo por posición (readPad) no cambia:
 // abajo (b0) saltar · derecha (b1) granada · izquierda (b2) disparar · arriba (b3) arma · L1 (b4) avión…
 // btn(acción, quién) devuelve el nombre del botón según el ÚLTIMO control que se tocó:
-//   btn('jump') → 'X' con teclado, '✕' PlayStation, 'A' Xbox, 'B' Switch.
+//   btn('jump') → 'X' con teclado, '[salto]' PlayStation, 'A' Xbox, 'B' Switch.
 //   quién: nada = el último control de cualquiera (pantallas compartidas) · 0 = jugador 1 · 1 = jugador 2 (p2Pad)
 //          'free' = un joystick libre (para sumar al jugador 2) · 'pad' = el último joystick · {i:n} = el joystick n
 // Acciones: jump ok bomb shoot swap quit air r1 l2 r2 back opt start. onPad(quién) dice si es un joystick.
-const PAD_LBL={ps:['✕','○','□','△','L1','R1','L2','R2','CREATE','OPTIONS','L3','R3'],
+const PAD_LBL={ps:[ICO.salto,ICO.granada,ICO.bala,ICO.rueda,'L1','R1','L2','R2','CREATE','OPTIONS','L3','R3'],
   xb:['A','B','X','Y','LB','RB','LT','RT','VISTA','MENÚ','LS','RS'],
-  ns:['B','A','Y','X','L','R','ZL','ZR','−','+','L3','R3']}; // 10 y 11: palancas apretadas (el avión va en L3)
+  ns:['B','A','Y','X','L','R','ZL','ZR','−','+','L3','R3'],
+  gen:[ICO.salto,ICO.granada,ICO.bala,ICO.rueda,'HOMBRO IZQ.','HOMBRO DER.','GATILLO IZQ.','GATILLO DER.','SELECCIÓN','MENÚ','PALANCA IZQ.','PALANCA DER.']}; // 10 y 11: palancas apretadas (el avión va en L3)
 const BTN_PAD={jump:0,ok:0,bomb:1,shoot:2,swap:3,quit:3,air:10,l1:4,r1:5,l2:6,r2:7,back:8,opt:9,start:9};
 // (reasignar.js los rehace según el último esquema tocado: REA_etiquetas)
 const BTN_KB={jump:'ESPACIO',ok:'ENTER',bomb:'L',shoot:'J',swap:'Q/E',quit:'Q',air:'Q/E',r1:'J',l2:'L',r2:'J',back:'ESC/⌫',opt:'P',start:'ENTER',up:'W',down:'S',left:'A',right:'D',armaAnt:'Q',armaSig:'E'};
@@ -182,7 +183,8 @@ function padBrand(gp){
   if(/\b0?057e\b|\b57e\b/.test(id))return 'ns';
   if(/xbox|xinput/.test(id))return 'xb';
   if(/nintendo|pro controller|joy-con/.test(id))return 'ns';
-  return 'ps'; // PlayStation ("DualSense", "Wireless Controller"…) o desconocido
+  if(/dualsense|dualshock|playstation/.test(id))return 'ps';
+  return 'gen'; // desconocido: nombres neutros (cuidado legal: los de una marca solo si se detecta ese mando)
 }
 // cada cuadro, por joystick: marca, aviso de control no reconocido y quién tocó último
 function padLook(gp,st,edge){
@@ -192,7 +194,7 @@ function padLook(gp,st,edge){
   let any=false;for(const k in st)if(edge(k)){any=true;break;}
   if(!any)return;
   devAny=gp.index;lastPad=gp.index;
-  // ✕ en un joystick libre en la pantalla de personaje suma al jugador 2: no cambia el control del jugador 1
+  // [salto] en un joystick libre en la pantalla de personaje suma al jugador 2: no cambia el control del jugador 1
   const joins=padJoins(gp.index)&&edge('jump');
   if(gp.index!==p2Pad&&!joins)dev1=gp.index;
 }
@@ -208,11 +210,28 @@ function devOf(who){
 const onPad=who=>devOf(who)>=0;
 // pantalla táctil (publicar/web/tactil.js pone window.OXIDO_TOQUE mientras el último control usado sea tocar la pantalla)
 function onTouch(){return !!window.OXIDO_TOQUE;}
-const BTN_TOUCH={ok:'✕',start:'✕',jump:'✕',shoot:'□',r1:'□',r2:'□',bomb:'○',l2:'○',swap:'△',air:'△',quit:'△',back:'○',opt:'II'};
+// táctil y mando PlayStation: el ícono de la acción (base.js, ICO), nunca los símbolos de la consola (cuidado legal, 13 dic)
+const BTN_TOUCH={ok:ICO.ok,start:ICO.ok,jump:ICO.salto,shoot:ICO.bala,r1:ICO.bala,r2:ICO.bala,bomb:ICO.granada,l2:ICO.granada,swap:ICO.rueda,air:ICO.rueda,quit:ICO.salir,back:ICO.volver,opt:'II'};
+const BTN_PS={ok:ICO.ok,jump:ICO.salto,bomb:ICO.granada,shoot:ICO.bala,swap:ICO.rueda,quit:ICO.salir};
+// en los menús el botón de saltar es ok y el de granada es volver (Dirección de Arte): btnMenu('jump'), btnMenu('bomb')
+// arma: con la rueda de armas apagada, el botón de tactil.js muestra el avión y el texto también
+const ICO_arma=()=>window.OXIDO_RUEDA?ICO.rueda:ICO.avion;
+for(const t of [BTN_TOUCH,BTN_PS])for(const a of ['swap','air'])Object.defineProperty(t,a,{get:ICO_arma,enumerable:true});
+// app de Mac e iOS: la capa nativa puede dar el glifo del sistema de cada acción (símbolo SF del mando, en PNG):
+// window.OXIDO_GLIFOS={jump:'data:image/png;base64,…',…}, avisando con el evento 'oxido-glifos'. Cada glifo es un
+// carácter privado más (U+E010…) que txt() dibuja con su imagen; si falta, sigue el ícono de acción.
+const GLIFO_CH={},GLIFO_IMG={};let GLIFO_n=0;
+function GLIFO_cargar(){const g=window.OXIDO_GLIFOS||{};for(const a in g){if(!GLIFO_CH[a]&&GLIFO_n<16)GLIFO_CH[a]=String.fromCharCode(0xE010+GLIFO_n++);
+  const im=new Image();im.src=g[a];GLIFO_IMG[GLIFO_CH[a]]=im;}}
+addEventListener('oxido-glifos',GLIFO_cargar);if(window.OXIDO_GLIFOS)GLIFO_cargar();
+const btnGlifo=a=>{const ch=GLIFO_CH[a],im=ch&&GLIFO_IMG[ch];return im&&im.complete&&im.naturalWidth?ch:null;};
+const btnMenu=(a,who)=>{const k=btn(a,who);if(GLIFO_IMG[k])return k;return k===ICO.salto?ICO.ok:k===ICO.granada?ICO.volver:k;};
 function btn(a,who){if(onTouch()&&(who===undefined||who===0)&&BTN_TOUCH[a])return BTN_TOUCH[a];
   const d=devOf(who);if(d<0)return kbBtns(who)[a];
+  {const gl=btnGlifo(a);if(gl)return gl;}
   if(a==='up'||a==='down'||a==='left'||a==='right')return {up:'↑',down:'↓',left:'←',right:'→'}[a];
-  return PAD_LBL[(padInfo[d]&&padInfo[d].brand)||'ps'][BTN_PAD[a]];}
+  const br=(padInfo[d]&&padInfo[d].brand)||'gen';if((br==='ps'||br==='gen')&&BTN_PS[a])return BTN_PS[a];
+  return PAD_LBL[br][BTN_PAD[a]];}
 // joystick con mapeo que no es 'standard': un aviso, una sola vez por joystick (se sigue pudiendo jugar)
 const padNotes=[],padNoteSeen=new Set(),PAD_NOTE_T=330;
 function drawPadNote(){

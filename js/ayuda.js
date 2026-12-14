@@ -38,7 +38,7 @@ function drawAyuda(){
     botonUI(W-8-w,27,w,h,'PRACTICAR',k,{size:5,clic:()=>{SFX.pick();IN_practicar();}});}
   // el control dibujado (controles.js, de Arte): de a 2 con un teclado ahora es una vista de la misma tarjeta (◀ ▶)
   CTRL_dibujar(28,41,264,96); // (2 px más arriba y más baja: debajo va el botón VOLVER)
-  {const s=padFree()?'De a 2: en el otro joystick, '+btn('jump','free')+' al elegir personaje.':'De a 2: conectá un joystick y apretá saltar al elegir personaje.';
+  {const s=padFree()?'De a 2: en el otro joystick, '+btnMenu('jump','free')+' al elegir personaje.':'De a 2: conectá un joystick y apretá saltar al elegir personaje.';
    const lb=tactilLibre(),x0=lb?Math.max(8,lb.x0+4):8,x1=lb?Math.min(W-8,lb.x1-4):W-8;   // en táctil, entre la palanca y el rombo
    const ls=lb?wrapTxt(s,5,x1-x0):[s];
    if(lb)ls.forEach((l,i)=>txt(l,(x0+x1)/2,140+i*7,5,'#ddd','center',false));

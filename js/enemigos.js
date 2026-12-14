@@ -141,6 +141,7 @@ function drawSoldier(e){
   }
   if(e.type==='shield'&&e.shp>0){
     const sx=(e.face>0?e.x+7:e.x-2.5)+pose.ux;
+    if(typeof PI_escudo==='function'){PI_escudo(sx,y,'#7d8794','#c08a48',e.shp,!!e.sflash,PI_luz());return;} // pieles.js: tinta completa, igual en las 11 misiones
     if(e.shp<=4){ctx.fillStyle='#120c18';ctx.fillRect(q(sx+1),q(y+6),0.8,5);ctx.fillRect(q(sx+1.8),q(y+11),0.8,4);}
     ctx.fillStyle='#120c18';ctx.fillRect(q(sx-0.5),q(y+3.5),4.5,15);
     ctx.fillStyle=e.sflash?'#e8f6ff':'#7d8794';ctx.fillRect(q(sx),q(y+4),3.5,14);

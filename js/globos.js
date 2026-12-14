@@ -27,18 +27,23 @@ const PF={
   '(':[".#","#.","#.","#.",".#"],')':["#.",".#",".#",".#","#."],'∞':[".......",".##.##.","#..#..#",".##.##.","......."],
   '→':["..#..","...#.","#####","...#.","..#.."],'←':["..#..",".#...","#####",".#...","..#.."],'↑':[".#.","###",".#.",".#.",".#."],'↓':[".#.",".#.",".#.","###",".#."],
   '▶':["#..","##.","###","##.","#.."],'◀':["..#",".##","###",".##","..#"]};
-// con acento o tilde: la letra de base y una marquita en la fila de arriba (-1)
-const PF_ACENTO={Á:['A',[2]],É:['E',[2]],Í:['I',[2]],Ó:['O',[2]],Ú:['U',[2]],Ñ:['N',[1,2]],Ü:['U',[0,2]]};
+// con acento o tilde: la marca va en la fila de arriba (0) y, en las letras de arriba plano o con palos (E, I, U…),
+// la marca pegada a la letra no se leía (MENÚ parecía MENU). Por eso las acentuadas tienen su propio dibujo de 6 filas:
+// marca, una fila de aire y la letra en 4 filas (Dirección de Arte). ¿ y ¡ están en PF.
+const PF_ACENTO={
+  Á:["..#","...",".#.","#.#","###","#.#"], É:["..#","...","###","##.","#..","###"], Í:["..#","...","###",".#.",".#.","###"],
+  Ó:["..#","...",".#.","#.#","#.#",".#."], Ú:["..#","...","#.#","#.#","#.#","###"], Ü:["#.#","...","#.#","#.#","#.#","###"],
+  Ñ:[".##.","....","#..#","##.#","#.##","#..#"]};
 function pfGlifo(ch){
   let c=ch.toUpperCase();if(c==='ß')c='S';
   if(PF[c])return{rows:PF[c],marca:null};
-  if(PF_ACENTO[c]){const[b,m]=PF_ACENTO[c];return{rows:PF[b],marca:m};}
+  if(PF_ACENTO[c]){const r=PF_ACENTO[c];return{rows:r.slice(1),arriba:r[0]};}
   return null;
 }
 function pfW(s){let w=0;for(const ch of s){if(ch===' '){w+=3;continue;}const g=pfGlifo(ch);if(g)w+=g.rows[0].length+1;}return Math.max(0,w-1);}
 // pixeles de un texto, con la fila 0 = fila de acentos (el cuerpo de la letra va en las filas 1 a 5)
 function pfPixeles(s,fn){let x=0;for(const ch of s){if(ch===' '){x+=3;continue;}const g=pfGlifo(ch);if(!g)continue;
-  g.rows.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='#')fn(x+i,j+1);});if(g.marca)for(const i of g.marca)fn(x+i,0);x+=g.rows[0].length+1;}}
+  g.rows.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='#')fn(x+i,j+1);});if(g.arriba)for(let i=0;i<g.arriba.length;i++)if(g.arriba[i]==='#')fn(x+i,0);x+=g.rows[0].length+1;}}
 const PF_CACHE=new Map();
 function pfLienzo(s,col,borde){
   const k=s+'|'+col+'|'+(borde||'');let c=PF_CACHE.get(k);if(c)return c;
@@ -93,7 +98,11 @@ let GL_rects=[];
 // su transformación y GL_vaciar() (juego.js, al terminar el mundo y sus efectos) los dibuja todos juntos (Guion)
 let GL_diferir=false,GL_cola=[];
 function GL_reset(){GL_rects=[];GL_diferir=true;GL_cola.length=0;}
-function GL_vaciar(){GL_diferir=false;const q=GL_cola.splice(0);for(const[s,ax,ay,o,m]of q){ctx.save();try{ctx.setTransform(m);globo(s,ax,ay,o);}catch(e){}ctx.restore();}}
+let GL_esc=1; // <1: el globo se dibuja más chico alrededor de la colita (con zoom grande no crece más que antes)
+function GL_vaciarPantalla(mat,esc){const c0=ctx;GL_diferir=false;const q=GL_cola.splice(0);ctx=CTX0;GL_esc=esc;
+  try{for(const[s,ax,ay,o,m]of q){ctx.save();try{ctx.setTransform(mat.multiply(m));ctx.imageSmoothingEnabled=false;if(s===null)pfFlota(o.s,ax,ay,o.col,o.a);else globo(s,ax,ay,o);}catch(e){}ctx.restore();}}
+  finally{ctx=c0;GL_esc=1;}}
+function GL_vaciar(){GL_diferir=false;const q=GL_cola.splice(0);for(const[s,ax,ay,o,m]of q){ctx.save();try{ctx.setTransform(m);if(s===null)pfFlota(o.s,ax,ay,o.col,o.a);else globo(s,ax,ay,o);}catch(e){}ctx.restore();}}
 // escala del pop: 0 → 1,2 → 1 en 6 cuadros; al final se achica en 5
 function glEscala(t,dur){if(t<3)return 1.2*t/3;if(t<6)return 1.2-0.2*(t-3)/3;if(dur&&t>dur-5)return Math.max(0,(dur-t)/5);return 1;}
 // dibuja un globo con la colita en (ax, ay), en coordenadas del mundo
@@ -111,12 +120,15 @@ function globo(s,ax,ay,o={}){
   GL_rects.push({x:bx,y:by,w,h});
   const L=glLienzo(s,!!o.grito,lado),tipX=bx+(L.tx-L.M-1.5),tipY=by+h+2;
   ctx.save();
-  if(sc!==1){ctx.translate(tipX,tipY);ctx.scale(sc,sc);ctx.translate(-tipX,-tipY);}
+  const se=sc*GL_esc;if(se!==1){ctx.translate(tipX,tipY);ctx.scale(se,se);ctx.translate(-tipX,-tipY);}
   ctx.drawImage(L.c,bx-L.M,by-L.M);
   ctx.restore();
 }
 // texto que flota (+N, −1 ♥, etc.): pixel con borde oscuro
-function pfFlota(s,x,y,col,a){ctx.globalAlpha=a;pfTxt(s,x,y,col||'#ffe08a','center',GL_TINTA);ctx.globalAlpha=1;}
+function pfFlota(s,x,y,col,a){
+  if(GL_diferir){GL_cola.push([null,x,y,{s,col,a},ctx.getTransform()]);return;} // como los globos: a la escala de antes (Dirección de Arte)
+  if(GL_esc!==1){ctx.save();ctx.translate(x,y);ctx.scale(GL_esc,GL_esc);ctx.translate(-x,-y);}
+  ctx.globalAlpha=a;pfTxt(s,x,y,col||'#ffe08a','center',GL_TINTA);ctx.globalAlpha=1;if(GL_esc!==1)ctx.restore();}
 // los globos de los que piden ayuda (prisionero atado y gatito en la jaula): se anota en cada paso desde cuándo hay alguien
 // cerca, así el pop sale una vez al acercarse y después queda a tamaño completo (no depende de cuántas veces se dibuje)
 ON_STEP.push(()=>{

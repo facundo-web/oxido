@@ -41,6 +41,7 @@ function torreEnlace(g,w,hh){const o=2,cx=o+(w>>1);P.line(g,cx-8,hh,cx-3,6,'#483
   P.R(g,o-2,0,w+4,8,C.tinta);for(let i=0;i<6;i++)P.R(g,o-1+i,1+i,w+2-2*i,1,'#4b3a9f');P.R(g,o-1,1,w+2,1,C.violeta);P.R(g,o+5,6,w-10,1,'#6a5ab0');}
 const BRUMA_PIE={noche:0.6,lluvia:1.03,amanecer:0.6,tarde:0.6,dia:0.52,otra:0.56}; /* franja 0,14 (Dirección: la tinta de los soldados de M6 la pone Personajes) */ // fuerza de la meseta de bruma al pie (se ajusta midiendo)
 const def={
+  apagado:0.15, // C6: capas medias un 15 % menos saturadas (lejos 2 20 %), para que la figura se lea más clara
   halosAltos:{col:C.bruma,a:0.92,r:20,plano:true,alto:40}, // de noche, halo CORTO detrás de cada plataforma alta (sin bruma alta general)
   pix:1,nat:'noche',semilla:66,paso:'pixel',
   atm:{col:C.niebla,fuerza:0.03,pie:0},
@@ -65,7 +66,7 @@ const def={
       dibujar(g,w,h,R){let x=0;while(x<w){const bw=14+Math.floor(R()*20),bh=30+Math.floor(R()*60);torre(g,x,h-30,bw,bh,C.lejos,C.lejosDk,R()<0.4?(R()<0.5?'#c070c0':'#8a7ad0'):null,R);x+=bw+2+Math.floor(R()*10);}
         P.R(g,0,h-30,w,30,C.lejosDk);P.banda(g,w,h-70,h-26,C.niebla,0,0.32);}},
     // 3 · lejos 2: más torres, más cerca
-    {id:'lejos 2',par:0.2,ancho:720,y:60,alto:G-60,pie:'auto',nieblaPie:0,dibujar(g,w,h,R){let x=0;while(x<w){const bw=18+Math.floor(R()*24),bh=24+Math.floor(R()*50);torre(g,x,h-16,bw,bh,C.lejos2,C.lejos2Dk,R()<0.3?'#b060c0':null,R);x+=bw+4+Math.floor(R()*14);}
+    {id:'lejos 2',apagado:0.2,par:0.2,ancho:720,y:60,alto:G-60,pie:'auto',nieblaPie:0,dibujar(g,w,h,R){let x=0;while(x<w){const bw=18+Math.floor(R()*24),bh=24+Math.floor(R()*50);torre(g,x,h-16,bw,bh,C.lejos2,C.lejos2Dk,R()<0.3?'#b060c0':null,R);x+=bw+4+Math.floor(R()*14);}
       P.R(g,0,h-16,w,16,C.lejos2Dk);P.banda(g,w,h-50,h-12,C.niebla,0,0.28);}},
     // 4 · medio: torres de bloques con celdas, bloques $ que flotan, etiquetas holograma y el cartel COMPRO TODO con fallas
     {id:'medio',par:0.4,ancho:900,y:40,alto:G-40,pie:'auto',nieblaPie:0,lucesEncima:true,dibujar(g,w,h,R,c){

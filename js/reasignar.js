@@ -115,7 +115,7 @@ function REA_dibujar(){
     if(on){ctx.strokeStyle='#f3c969';ctx.lineWidth=1;ctx.strokeRect(x0+0.5,y-1.5,w-1,bh-1);}
     if(k[0]==='_'){txt(nm,W/2,y,6,on?'#ffe08a':'#aaa','center');return;}
     txt(nm,x0+7,y+0.5,5,on?'#ffe08a':'#aaa','left',false);
-    let v;if(r.modo==='pad'){const lab=PAD_LBL[(padInfo[devAny]&&padInfo[devAny].brand)||'ps'];v=lab[REA_pad[k]]||('BOTÓN '+REA_pad[k]);}
+    let v;if(r.modo==='pad'){const lab=PAD_LBL[(padInfo[devAny]&&padInfo[devAny].brand)||'gen'];v=lab[REA_pad[k]]||('BOTÓN '+REA_pad[k]);}
     else v=REA_teclas(k).map(REA_nombre).join(' o ')||'—';
     if(on&&r.esperando){v=(T>>4)%2?'APRETÁ…':'';}
     txt(v,x0+w-30,y,6,on&&r.esperando?'#7dff9a':'#fff','center');});

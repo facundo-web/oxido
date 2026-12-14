@@ -41,6 +41,7 @@ const PAL_M={c:C.medio,sol:C.medioSol,dk:C.medioDk,sombra:C.sombra};
 
 // ---------- definición ----------
 const def={
+  apagado:0.15, // C6: capas medias un 15 % menos saturadas (lejos 2 20 %), para que la figura se lea más clara
   pix:1,nat:'tarde',semilla:404,paso:'pixel',
   atm:{col:C.calor,fuerza:0.05,pie:0.04},
   luzPersonajes:{calida:'#fff0c0',lado:1,fria:'#ffb060'},
@@ -74,7 +75,7 @@ const def={
       P.cresta(g,w,b-2,5,3,C.lejos,1.5);P.R(g,0,b,w,h-b,C.lejos);
       for(let i=0;i<4;i++){g.globalAlpha=0.35-i*0.07;P.R(g,0,b-6+i*2,w,1,C.calor);}g.globalAlpha=1;}},
     // 3 · dunas y el campamento lejano de la excavación (carpas chicas)
-    {id:'lejos 2',par:0.22,ancho:380,y:0,alto:G,pie:'auto',niebla:0,dibujar(g,w,h){
+    {id:'lejos 2',apagado:0.2,par:0.22,ancho:380,y:0,alto:G,pie:'auto',niebla:0,dibujar(g,w,h){
       P.cresta(g,w,134,7,5,C.lejos2,2);P.R(g,0,136,w,h-136,C.lejos2);
       for(const[x,s]of[[60,8],[74,6],[260,7]]){for(let i=0;i<s;i++)P.R(g,x+i,128-i+s,2*(s-i),1,i===0?C.lejos2Dk:'#e0aa78');P.R(g,x+s,126,1,4,C.lejos2Dk);}
       for(let x=0;x<w;x+=6)if(hsh(x*0.9)<0.3)P.R(g,x,134+Math.floor(hsh(x)*4),3,1,C.lejos2Dk);}},

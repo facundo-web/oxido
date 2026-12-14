@@ -38,10 +38,10 @@ function hudPix(map,x,y,s=1,pal=HUD_PAL){
   ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(c,ix,iy);ctx.setTransform(m);
 }
 const hudIW=(map,s=1)=>map[0].length*s,hudIH=(map,s=1)=>map.length*s;
-function hudTW(s,size){if(HUD_pxModo&&pxOk(s))return pxW(s);return txtW(s,size);} // mide también los íconos ✕ ○ □ △ (base.js)
+function hudTW(s,size){if(HUD_pxModo&&pxOk(s))return pxW(s);return txtW(s,size);} // mide también los íconos [salto] [granada] [bala] [arma] (base.js)
 // ---------- avisos en letra pixel (guía de arte §7: chicos, arriba o abajo, uno por vez) ----------
 // pxTxt: la letra pixel de globos.js con contorno de tinta, a k píxeles por punto (k=2 con TEXTO GRANDE, si entra).
-// Si el texto trae algo que esa letra no tiene (✕ ○ □ △ de un joystick), sale con la letra de siempre.
+// Si el texto trae algo que esa letra no tiene ([salto] [granada] [bala] [arma] de un joystick), sale con la letra de siempre.
 const pxOk=s=>{for(const ch of String(s))if(ch!==' '&&!pfGlifo(ch))return false;return true;};
 const pxW=(s,k=1)=>pxOk(s)?pfW(String(s))*k:hudTW(s,5);
 function pxTxt(s,x,y,col,align='center',k=1){s=String(s);
@@ -84,7 +84,7 @@ let AV_ARRIBA=23;const AV_ABAJO=()=>HC-2;
 // con barra de jefe, debajo de su nombre y del cronómetro de reloj.js (y = 14 + letra; alto letra + 3), 6 px más abajo
 ON_STEP.push(()=>{const gr=typeof ACC!=='undefined'&&ACC.txt==='grande';
   if(typeof bossShown==='function'&&bossShown()){const ta=TXT_aj(5);AV_ARRIBA=Math.ceil(14+ta+ta+2+6);}else AV_ARRIBA=gr?27:23;});
-// tecla dibujada como una tecla chiquita ("S", "△", "L1", "LB"…). Se ensancha si el nombre es largo.
+// tecla dibujada como una tecla chiquita ("S", "[arma]", "L1", "LB"…). Se ensancha si el nombre es largo.
 // el anillo del escudo en el color de cada jugador (P_COL), claro y oscuro: con el celeste fijo, el 1 parecía el 2
 const ESCUDO_TONOS=[['#ffe08a','#b89a40'],['#7ad8ff','#3a9ac8']];
 const escudoTono=p=>{const t=ESCUDO_TONOS[p&&p.slot===1?1:0];return typeof MOV_reducido==='function'&&MOV_reducido()?t[0]:(T>>4)%2?t[0]:t[1];};
@@ -304,8 +304,8 @@ const CONTROLS_R_KB=[['Q E · TAB','cambiar arma'],['mantenelas','rueda de armas
 function ctlRows(){const b=a=>btn(a);
   return[[['← →','mover'],['↑','apuntar arriba sin frenar'],['↓','agacharse · aire: abajo'],[b('shoot')+' '+b('r1')+' '+b('r2'),'disparar'],[b('jump'),'saltar · Chatarra: volar'],[b('bomb')+' '+b('l2'),'granada / cañón'],['↓ + '+b('jump'),'bajar de la Chatarra']],
     [[b('swap')+' tocar','cambiar arma'],[b('swap')+' mantener','rueda de armas y avión'],[b('air'),'igual que '+b('swap')],[b('opt')+' · '+b('back'),'pausa · volver'],[b('quit')+' dos veces','salir (en pausa)'],['teclado M · N','sonido · música'],['teclado F','pantalla completa']]];}
-const CONTROLS_L_TOUCH=[['palanca','mover · apuntar'],['palanca ↑','apuntar arriba sin frenar'],['palanca ↓','agacharse · aire: abajo'],['□','disparar (mantener)'],['✕','saltar · Chatarra: volar'],['○','granada / cañón']];
-const CONTROLS_R_TOUCH=[['△ tocar','cambiar arma'],['△ mantener','rueda de armas y avión'],['↓ + ✕','bajar de la Chatarra'],['II','pausa']];
+const CONTROLS_L_TOUCH=[['palanca','mover · apuntar'],['palanca ↑','apuntar arriba sin frenar'],['palanca ↓','agacharse · aire: abajo'],[ICO.bala,'disparar (mantener)'],[ICO.salto,'saltar · Chatarra: volar'],[ICO.granada,'granada / cañón']];
+const CONTROLS_R_TOUCH=[[ICO.rueda+' tocar','cambiar arma'],[ICO.rueda+' mantener','rueda de armas y avión'],['↓ + '+ICO.salto,'bajar de la Chatarra'],['II','pausa']];
 // franja libre de los controles en pantalla (publicar/web/tactil.js): {x0,x1,y0} en coordenadas del juego.
 // Debajo de y0 la palanca ocupa x<x0 y el rombo x>x1; arriba de y0 está todo libre. null si no hay controles.
 const tactilLibre=()=>onTouch()&&window.OXIDO_TACTIL_LIBRE||null;
@@ -346,7 +346,7 @@ function drawTitle(){
   const g=ctx.createLinearGradient(0,24,0,62);g.addColorStop(0,'#ffe08a');g.addColorStop(1,'#e0582c');
   ctx.font='bold 38px ui-monospace,Menlo,Consolas,monospace';ctx.textAlign='center';ctx.textBaseline='top';
   ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle='#120c18';ctx.strokeText(TX.menu.titulo,W/2,22);ctx.fillStyle=g;ctx.fillText(TX.menu.titulo,W/2,22);
-  // menú vertical corto: ↑ ↓ elegir · ENTER o ✕ entrar
+  // menú vertical corto: ↑ ↓ elegir · ENTER o [salto] entrar
   // cada opción es un botón (prueba con personas): todos del mismo ancho, el elegido con su tecla adentro; el clic
   // entra al primer intento (el botón entero cuenta, no solo las letras)
   const ops=tituloOps(),sz=7,big=TXT_aj(sz)>sz,bh=big?TXT_aj(sz)+4:9,st=big?bh+2:11,y0=Math.min(77,HC-22-ops.length*st),k=onTouch()?null:btn('ok'); // filas cada 11 desde y 78 (como antes)
@@ -414,7 +414,7 @@ function drawSelect(){
     ctx.fillStyle=sel?'rgba(243,201,105,0.18)':'rgba(18,12,24,0.75)';ctx.fillRect(x,y,cw,ch);
     ctx.strokeStyle=sel?(rowOn?'#f3c969':'#a08850'):'#3a2a40';ctx.lineWidth=sel?1.5:1;ctx.strokeRect(x+0.5,y+0.5,cw-1,ch-1);
     const k=sel&&((T>>3)&1)?'run1':sel?'run2':'idle';
-    if(!(typeof ES_tarjeta==='function'&&ES_tarjeta(i,x+cw/2-21,y+2))){const im=charSet(i,p1Col[i])[k][0];ctx.drawImage(im,q(x+cw/2-21),q(y+2+(18-im.height)*3),42,im.height*3);} // espera.js: animación de espera
+    if(!(typeof ES_tarjeta==='function'&&ES_tarjeta(i,x+cw/2-21,y+2))){const im=charSet(i,p1Col[i])[k][0],ih=im._x2?im.height/2:im.height;ctx.drawImage(im,q(x+cw/2-21),q(y+2+(18-ih)*3),42,ih*3);} // espera.js: animación de espera
     const st=[['VIDA',c.hp/4],['VELOC.',c.speed/1.75],['SALTO',c.jump/6.6]];
     if(typeof ACC!=='undefined'&&ACC.txt==='grande'){
       // TEXTO GRANDE: adentro de la tarjeta, letra pixel de tamaño fijo (con la letra lisa agrandada se pisaban VIDA, VELOC. y
@@ -431,7 +431,7 @@ function drawSelect(){
     wrapTxt(c.perk,4,cw-8).slice(0,2).forEach((l,j)=>txt(l,x+cw/2,y+86+j*5,4,sel?'#ffe08a':'#998','center',false));}
     // 2 jugadores: el elegido por el jugador 2 tiene marco celeste; cada tarjeta elegida lleva su número
     if(two&&i===p2Ci){ctx.strokeStyle=P_COL[1];ctx.lineWidth=1.5;ctx.strokeRect(x+2,y+2,cw-4,ch-4);
-      if(i===charIdx){const im=charSet(i,p2Col[i]).idle[0];ctx.drawImage(im,q(x+cw-20),q(y+30+(18-im.height)*4/3),14,im.height*4/3);}}
+      if(i===charIdx){const im=charSet(i,p2Col[i]).idle[0],ih=im._x2?im.height/2:im.height;ctx.drawImage(im,q(x+cw-20),q(y+30+(18-ih)*4/3),14,ih*4/3);}}
     if(two){if(sel)selTag(x+3,y+3,1);if(i===p2Ci)selTag(x+cw-11,y+3,2);}
   });
   // flechas enteras contra los bordes de la pantalla (con 4 tarjetas no queda lugar al costado: se cortaban, Pruebas)
@@ -454,7 +454,7 @@ function drawSelect(){
     if(lk)drawLock(cx+hw+3,ry+1,selNo>0?'#ff6b5b':'#8a7f92');
     selArrows(W/2+16,ry+2,hw+(lk?12:4),6,selLevel>0,selLevel<LEVELS.length-1,on);
     {const a=hw+(lk?12:4);zona(40,ry,240,10,{sobre:()=>{selRow=1;}});zona(W/2+16-a-12,ry,12,10,{clic:()=>{selRow=1;pressed.left=true;}});zona(W/2+16+a,ry,12,10,{clic:()=>{selRow=1;pressed.right=true;}});}
-    {const lb=tactilLibre(); // en táctil, si cae debajo del rombo (□) no va: es un dato de más y no entra al lado del nombre (Pruebas)
+    {const lb=tactilLibre(); // en táctil, si cae debajo del rombo ([bala]) no va: es un dato de más y no entra al lado del nombre (Pruebas)
     const mu=(typeof mundoDe==='function'?MU_NOMBRE[mundoDe(selLevel)]+' · ':'')+(selLevel+1)+'/'+LEVELS.length,finNombre=W/2+16+hudTW(LEVELS[selLevel].short,6)/2+(selLocked(selLevel)?12:4)+12;
     if(!(lb&&ry+8>lb.y0&&W-46>lb.x1)&&W-46-txtW(mu,4)>finNombre)txt(mu,W-46,ry+2.5,4,'#8a7f92','right',false);} // tampoco si queda pegado al nombre (TEXTO GRANDE, 844×390)
     if(typeof NM_dibujarSelect==='function'&&!lk)NM_dibujarSelect(selLevel,ry); // nota y mejor tiempo de la misión (nota.js)
@@ -468,11 +468,11 @@ function drawSelect(){
     {const a=hudTW(d.name,6)/2+4;zona(40,ry,240,16,{sobre:()=>{selRow=2;}});zona(W/2+16-a-12,ry,12,10,{clic:()=>{selRow=2;pressed.left=true;}});zona(W/2+16+a,ry,12,10,{clic:()=>{selRow=2;pressed.right=true;}});}
     txt(d.desc,W/2+16,ry+9.5,4,'#ddd','center',false);
     ry+=18;}
-  // jugador 1: botones de su último control (con su joystick, ✕ u OPTIONS juegan; ✕ en otro joystick suma al jugador 2)
+  // jugador 1: botones de su último control (con su joystick, [salto] u OPTIONS juegan; [salto] en otro joystick suma al jugador 2)
   if(selLocked(selLevel))txt('BLOQUEADA · GANÁ LA MISIÓN '+selLevel+' PARA JUGARLA',W/2,ry+1,5,selNo>0?'#ff6b5b':'#c8b8a0','center');
   // en táctil no hay W S A D: se nombra la palanca, y se juega tocando de nuevo la tarjeta elegida (Pruebas)
   // táctil: la ayuda corta y un botón JUGAR grande entre la palanca y el rombo (Publicación: la línea "TOCÁ OTRA VEZ: JUGAR"
-  // quedaba debajo de la palanca y del ✕ en el iPhone SE; tocar de nuevo la tarjeta también juega)
+  // quedaba debajo de la palanca y del [salto] en el iPhone SE; tocar de nuevo la tarjeta también juega)
   else if(onTouch()){const pt=TX.elegir.pieTactil.split('·').map(s=>s.trim()),h=pt.slice(0,-1).join(' · '),jug=(pt[pt.length-1].split(':').pop()||'').trim()||'JUGAR',
     lb=tactilLibre(),abajo=lb&&ry+8>lb.y0,cx=lb?(lb.x0+lb.x1)/2:W/2,mx=abajo?lb.x1-lb.x0-6:W-12;
     let sz=5;while(sz>3&&txtW(h,sz)>mx)sz--;if(txtW(h,sz)<=mx)txt(h,abajo?cx:W/2,ry+1,sz,'#fff','center');else pxTxt(h,abajo?cx:W/2,ry+1,'#fff','center');
@@ -484,9 +484,9 @@ function drawSelect(){
     txt(hint,x0,yb+(bh-TXT_aj(4))/2,4,'#c8c0d0','left',false);
     botonUI(x0+tw+6,yb+1,vw,bh-2,'VOLVER',kv,{size:4,clic:RA_volver});
     botonUI(x0+tw+6+vw+6,yb,bw,bh,'JUGAR',k,{on:true,clic:RA_enter,nombre:'jugar'});}
-  // jugador 2: se suma con saltar (✕, A o B) en un joystick libre; sus botones salen de su joystick
-  if(two)txt('JUGADOR 2: ← → ELEGIR · ↑ ↓ COLOR · '+btn('bomb',1)+' SALIR',W/2,ry+16,5,P_COL[1],'center');
-  else if(padFree()&&(T>>5)%2===0)txt('JUGADOR 2: APRETÁ '+btn('jump','free')+' PARA SUMARTE',W/2,ry+16,5,P_COL[1],'center');
+  // jugador 2: se suma con saltar ([salto], A o B) en un joystick libre; sus botones salen de su joystick
+  if(two)txt('JUGADOR 2: ← → ELEGIR · ↑ ↓ COLOR · '+btnMenu('bomb',1)+' SALIR',W/2,ry+16,5,P_COL[1],'center');
+  else if(padFree()&&(T>>5)%2===0)txt('JUGADOR 2: APRETÁ '+btnMenu('jump','free')+' PARA SUMARTE',W/2,ry+16,5,P_COL[1],'center');
   else if(!padFree()&&!onTouch()&&(T>>5)%2===0)txt('JUGADOR 2 CON EL MISMO TECLADO: APRETÁ '+KB_NOMBRE.Period,W/2,ry+16,5,P_COL[1],'center');
   // recién entró el jugador 2 por teclado: las teclas de los dos (3 s o hasta que alguien apriete)
   if(kb2On()&&kb2Tarjeta>0){ctx.fillStyle='#120c18';cubrir();txt('DE A 2 CON UN TECLADO',W/2,34,10,'#ffe08a','center');txt('controles simples',W/2,47,5,'#aaa','center',false);drawSimples2(58,true);
@@ -497,7 +497,7 @@ function selTag(x,y,n){ctx.fillStyle='#120c18';ctx.fillRect(x-0.5,y-0.5,9,9);ctx
 // entrada de la pantalla de elegir personaje (la llama update() en juego.js)
 function updSelect(){
   if(selT===1){selRow=0;p2Join=-1;}
-  // jugador 2: entra con ✕ en un joystick libre, elige con ← →, sale con ○ o Create
+  // jugador 2: entra con [salto] en un joystick libre, elige con ← →, sale con [granada] o Create
   if(p2Join>=0){if(p2Pad<0){p2Pad=p2Join;p2Ci=charIdx===2?0:2;SFX.pick();}p2Join=-1;}
   else if(p2Pad>=0){
     if(kb2Tarjeta>0){kb2Tarjeta--;if(kb2Tarjeta<170&&(Object.values(pressed).some(Boolean)||Object.values(pressed2).some(Boolean))){kb2Tarjeta=0;clearPressed();}return;}

@@ -44,6 +44,7 @@ function velas(){if(VELAS)return VELAS;VELAS=[];if(typeof M9_BLD==='undefined')r
   return VELAS;}
 const BRUMA_PIE={noche:0.63,lluvia:1.02,amanecer:0.63,tarde:0.63,dia:0.63,otra:0.63}; // fuerza de la meseta de bruma al pie (se ajusta midiendo)
 const def={
+  apagado:0.15, // C6: capas medias un 15 % menos saturadas (lejos 2 20 %), para que la figura se lea más clara
   halosAltos:{col:C.bruma,a:0.92,r:20,plano:true,alto:40}, // de noche, luz suave detrás de las plataformas altas (regla de Arte)
   pix:1,nat:'noche',semilla:99,paso:'pixel',
   atm:{col:C.niebla,fuerza:0.03,pie:0},
@@ -67,7 +68,7 @@ const def={
     // 2 · lejos: tejados y el campanario
     {id:'lejos',par:0.08,ancho:640,y:70,alto:G-70,pie:'auto',nieblaPie:0,dibujar(g,w,h,R){tejados(g,w,R,54,C.lejos,C.lejosDk,true);P.banda(g,w,26,58,C.niebla,0,0.32);}},
     // 3 · lejos 2: más techos y el cable del tranvía (el tranvía de mision9.js pasa por acá)
-    {id:'lejos 2',par:0.2,ancho:720,y:80,alto:G-80,pie:'auto',nieblaPie:0,dibujar(g,w,h,R){tejados(g,w,R,60,C.lejos2,C.lejos2Dk,false);P.banda(g,w,30,64,C.niebla,0,0.3);},
+    {id:'lejos 2',apagado:0.2,par:0.2,ancho:720,y:80,alto:G-80,pie:'auto',nieblaPie:0,dibujar(g,w,h,R){tejados(g,w,R,60,C.lejos2,C.lejos2Dk,false);P.banda(g,w,30,64,C.niebla,0,0.3);},
       vivo(){if(typeof M9_drawTram==='function'&&typeof M9!=='undefined'&&M9.tram)try{M9_drawTram();}catch(e){}}},
     // 4 · bruma al pie (regla 2): gris azulado, nunca lila (el soldado de M9 es lila)
     {id:'bruma',par:0.7,parY:1,ancho:W,y:88,alto:G-88+2,pie:'auto',niebla:0,nieblaPie:0,segunAmb:true,dibujar(g,w,h,R,c,a){/* bruma al pie en MESETA (guía §9): 0 en y 88, llena en y 110 y pareja hasta el piso; 0,13–0,16 en la franja de los personajes */const A=a&&a.hora==='noche'?BRUMA_PIE.noche*(a.clima==='lluvia'||a.clima==='tormenta'?BRUMA_PIE.lluvia:1):(a&&BRUMA_PIE[a.hora]!=null?BRUMA_PIE[a.hora]:BRUMA_PIE.otra);g.fillStyle=C.bruma;for(let y=0;y<h;y++){const u=Math.min(1,y/22),sm=u*u*(3-2*u);g.globalAlpha=A*sm;g.fillRect(0,y,w,1);}g.globalAlpha=1;}},

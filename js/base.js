@@ -74,9 +74,20 @@ function txt(s,x,y,size,col,align='left',stroke=true){
   if(stroke){ctx.lineJoin='round';ctx.lineWidth=Math.max(1.2,size/4.5);ctx.strokeStyle='#120c18';ctx.strokeText(s,x,y);}
   ctx.fillStyle=col;ctx.fillText(s,x,y);
 }
-// Símbolos de PlayStation (✕ ○ □ △): se dibujan como íconos, no con la fuente,
-// así se ven igual de grandes y nítidos en Chrome, Safari y Windows. txtW() mide un texto con íconos.
-const TXT_ICO=/[✕○□△]/,TXT_SPLIT=/([✕○□△])/;
+// Íconos de acción de 5 × 5 dentro del texto (por cuidado legal, sin los símbolos de ninguna consola: Dirección de Arte,
+// 13 dic). Cada uno es un carácter privado (ICO.salto…) que txt() dibuja en pixel, del color del texto. Los mapas son
+// de Personajes; si cambian, se cambian solo acá (ICO5).
+const ICO={ok:'\uE000',volver:'\uE001',salto:'\uE002',bala:'\uE003',granada:'\uE004',rueda:'\uE005',avion:'\uE006',salir:'\uE007'};
+const ICO5={ // de Personajes (entrega 45, ICO_TACTIL): iguales a los botones de tactil.js
+  [ICO.ok]:     ["....#","...##","#.##.","###..",".#..."],
+  [ICO.volver]: ["..##.",".##..","##...",".##..","..##."],
+  [ICO.salto]:  ["..#..",".###.","#####","..#..","#####"],
+  [ICO.bala]:   [".....","#.##.","#.###","#.##.","....."],
+  [ICO.granada]:["...##","..#..",".###.","#####",".###."],
+  [ICO.rueda]:  [".###.","##.##","#.#.#","##.##",".###."],
+  [ICO.avion]:  ["#..#.","##.##","#####","...#.","....."],
+  [ICO.salir]:  ["###..","#..#.","#.###","#..#.","###.."]};
+const TXT_ICO=/[\uE000-\uE007\uE010-\uE01F]/,TXT_SPLIT=/([\uE000-\uE007\uE010-\uE01F])/;
 // alto de las mayúsculas para un tamaño (centra el ícono con las letras)
 function txtCap(size){const m=ctx.measureText('H');return{top:-m.actualBoundingBoxAscent,bot:m.actualBoundingBoxDescent};}
 const txtIcoW=size=>size*0.86;
@@ -87,16 +98,12 @@ function txtWRaw(s,size){
   let w=0;for(const p of s.split(TXT_SPLIT))if(p)w+=TXT_ICO.test(p)?txtIcoW(size):ctx.measureText(p).width;return w;
 }
 function txtIco(ch,x,y,size,col,stroke){
-  const c=txtCap(size),top=y+c.top,bot=y+c.bot,hh=bot-top,cy=(top+bot)/2,cx=x+txtIcoW(size)/2;
-  const lw=Math.max(0.45,size*0.14),r=hh*0.5-lw*0.2;
-  const path=()=>{ctx.beginPath();
-    if(ch==='✕'){const d=r*0.9;ctx.moveTo(cx-d,cy-d);ctx.lineTo(cx+d,cy+d);ctx.moveTo(cx+d,cy-d);ctx.lineTo(cx-d,cy+d);}
-    else if(ch==='○')ctx.arc(cx,cy,r*0.95,0,Math.PI*2);
-    else if(ch==='□'){const d=r*0.85;ctx.rect(cx-d,cy-d,d*2,d*2);}
-    else{const d=r*1.05;ctx.moveTo(cx,cy-d);ctx.lineTo(cx+d*1.1,cy+d*0.85);ctx.lineTo(cx-d*1.1,cy+d*0.85);ctx.closePath();}};
-  ctx.lineCap='butt';ctx.lineJoin='miter';ctx.miterLimit=3;
-  if(stroke){path();ctx.strokeStyle='#120c18';ctx.lineWidth=lw+Math.max(1.2,size/4.5);ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();ctx.lineCap='butt';ctx.lineJoin='miter';}
-  path();ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.stroke();
+  const c=txtCap(size),top=y+c.top,bot=y+c.bot;
+  {const im=typeof GLIFO_IMG!=='undefined'&&GLIFO_IMG[ch];if(im){const h=bot-top,w=txtIcoW(size);if(im.complete&&im.naturalWidth)ctx.drawImage(im,x+(w-h)/2,top,h,h);return;}}
+  const m=ICO5[ch];if(!m)return;
+  const u=(bot-top)/5,x0=x+(txtIcoW(size)-5*u)/2;
+  const pinta=(d,cl)=>{ctx.fillStyle=cl;m.forEach((r,j)=>{for(let i=0;i<5;i++)if(r[i]==='#')ctx.fillRect(x0+i*u-d,top+j*u-d,u+2*d,u+2*d);});};
+  if(stroke)pinta(Math.max(0.6,size/9),'#120c18');pinta(0,col);
 }
 // texto con íconos: se dibuja por pedazos, de izquierda a derecha
 function txtSeg(s,x,y,size,col,align,stroke){

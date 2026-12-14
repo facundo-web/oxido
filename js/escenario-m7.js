@@ -27,6 +27,7 @@ function tablero(g,w){P.R(g,0,0,w+2,6,C.tinta);P.R(g,1,1,w,4,C.metal);P.R(g,1,1,
 const hsh=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s);};
 const VENT=[[22,40,82,46],[150,40,82,46]]; // ventanas de cada tramo de pared (x, y, ancho, alto), tramo de 256
 const def={
+  apagado:0, // C6: misión de poco color, no necesita apagado de la capa media
   pix:1,nat:'noche',semilla:77,paso:'pixel',
   atm:{col:C.vapor,fuerza:0.02,pie:0},
   luzPersonajes:{calida:'#ffa040',lado:-1,fria:'#c0d8ff'},

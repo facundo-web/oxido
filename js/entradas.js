@@ -416,7 +416,7 @@ function EN_dibLauti(p,en,set,f){
     break;}
   case 'desliza':{
     // de rodillas, tirado para atrás, brazos abiertos
-    const img=set.crouch[f],hc=img.height,ang=-p.face*0.3;
+    const img=set.crouch[f],hc=img._x2?img.height/2:img.height,ang=-p.face*0.3;
     ctx.save();ctx.translate(cx,p.y+18);ctx.rotate(ang);ctx.drawImage(img,-7,-hc+1);
     brazos(0,-hc+9,-1);brazos(0,-hc+9,1);ctx.restore();
     ES_pelota(ES_fx(p,8),p.y+15.4,en.ang);

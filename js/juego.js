@@ -359,33 +359,41 @@ function GN_mundo(oyv,cy){
   // (se ve un poco más de mundo según la pantalla). Si N da 1 o mostraría más de un 15 % de mundo de más, N+1 recortado.
   // ?nitida=suave: la variante anterior (N = la escala entera más grande que entra y un paso bilineal hasta S×ZOOM).
   let N=Math.max(1,Math.floor(K+1e-6));if(!GN.suave&&(N<2||K/N-1>0.15))N++;
+  // ?doble=1 (doble.js): el lienzo chico va a D=2 puntos por unidad y se agranda N/D
+  // con N impar el lienzo al doble se agranda N/2 (3,5 en 1440 sin retina): cada bloque de 2×2 del arte de hoy cae en N px
+  // enteros, como sin doble; solo el detalle al doble queda en 3 y 4 px alternados. Misma escala que sin ?doble=1 (Dirección de Arte)
+  const D=typeof DOBLE!=='undefined'&&DOBLE&&!GN.suave?2:1;
   const E=GN.suave?K:N,lw=Math.ceil(wpx/E)+2,lh=Math.ceil(hpx/E)+2;
   // el lienzo chico solo crece: cambiarle el tamaño lo borra y realoca su textura (tirones al cambiar el zoom en las arenas)
-  if(GN.c.width<lw||GN.c.height<lh){GN.c.width=Math.max(GN.c.width,lw);GN.c.height=Math.max(GN.c.height,lh);}
+  if(GN.c.width<lw*D||GN.c.height<lh*D){GN.c.width=Math.max(GN.c.width,lw*D);GN.c.height=Math.max(GN.c.height,lh*D);}
   const cx0=Math.floor(camX),cy0=Math.floor(cy),fx=camX-cx0,fy=cy-cy0,camR=camX,sqR=SQ,vwR=VW,vhR=VH;
   const ox=GN.suave?(-1-fx)*K:-N-Math.round(fx*N),oy=GN.suave?(-1-fy)*K:-N-Math.round(fy*N); // la fracción de la cámara, en px enteros de pantalla
-  GN.mat=new DOMMatrix([E,0,0,E,ox,oyv+oy]);GN.luces.length=0;GN.paso={lw,lh,K,N,E,ox,oy,oyv};
-  camX=cx0;SQ=1;ctx=GN.g;VW=lw-2;VH=lh-2; // lo que se ve en el lienzo chico (dibujos que recortan con VW/VH)
+  GN.mat=new DOMMatrix([E/D,0,0,E/D,ox,oyv+oy]);GN.luces.length=0;GN.paso={lw,lh,K,N,E,ox,oy,oyv,D};
+  camX=cx0;SQ=D;ctx=GN.g;VW=lw-2;VH=lh-2; // lo que se ve en el lienzo chico (dibujos que recortan con VW/VH)
   try{
-    ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';ctx.clearRect(0,0,lw,lh);ctx.imageSmoothingEnabled=false;
-    ctx.setTransform(1,0,0,1,1,1);ctx.translate(0,-cy0);
+    ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';ctx.clearRect(0,0,lw*D,lh*D);ctx.imageSmoothingEnabled=false;
+    ctx.setTransform(D,0,0,D,D,D);ctx.translate(0,-cy0);
     if(L.drawBG)L.drawBG();else if(L.theme==='port')drawBGPort();else drawBGDusk();
     if(typeof COMIC_trama==='function')COMIC_trama();
     GN_componerSiHay(); // las luces de las capas de fondo, detrás de todo lo que viene (Escenarios)
     MUNDO_tf=ctx.getTransform();
     ctx.save();ctx.translate(-camX+sx,sy);drawWorld();ctx.restore(); // drawWorld compone después del piso y antes de los personajes
     if(L.drawFx)L.drawFx();else if(L.theme==='port')drawRain();
-    if(typeof GL_vaciar==='function')GL_vaciar(); // globos encima de todo el mundo (globos.js)
+    // globos: después de componer, en la pantalla, a la escala de HOY (no crecen con el zoom ni tapan el HUD; globos.js)
+    GN_componer();GN.yaCompuesto=true;
+    if(typeof GL_vaciarPantalla==='function')GL_vaciarPantalla(GN.mat,Math.min(1,GN_nHoy()/E));
   }finally{ctx=CTX0;camX=camR;SQ=sqR;VW=vwR;VH=vhR;}
-  GN_componer();GN.paso=null;GN.zEf=E/S; // la escala que se ve (HX/HY, camara.js)
+  if(!GN.yaCompuesto)GN_componer();GN.yaCompuesto=false;GN.paso=null;GN.zEf=E/S; // la escala que se ve (HX/HY, camara.js)
   SQ=S*ZOOM;ctx.setTransform(SQ,0,0,SQ,0,oyv);ctx.translate(0,-q(cy)); // lo que se dibuje después (efectos de pantalla) sigue con la escala de siempre
 }
 const GN_componerSiHay=()=>{if(GN.paso&&GN.luces.length)GN_componer();};
 // pasa lo que hay en el lienzo chico a la pantalla (agrandado a N sin suavizar y de N a S×ZOOM con un paso bilineal), dibuja
 // las luces anotadas a resolución de pantalla y deja el lienzo chico vacío. Se llama dos veces por cuadro: antes de los
 // personajes (fondo, piso, plataformas y sus luces quedan detrás) y al final (personajes y efectos, encima de todo eso).
+// la escala entera que daba el zoom de antes (1,35): los globos no pasan de ese tamaño en pantalla (Dirección de Arte, 13 dic)
+function GN_nHoy(){const k=S*1.35;let n=Math.max(1,Math.floor(k+1e-6));if(n<2||k/n-1>0.15)n++;return n;}
 function GN_componer(){
-  const p=GN.paso;if(!p)return;const{lw,lh,K,N,E,ox,oy,oyv}=p,c0=ctx;
+  const p=GN.paso;if(!p)return;const{lw,lh,K,N,E,ox,oy,oyv}=p,D=p.D||1,c0=ctx;
   ctx=CTX0;
   try{
     ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
@@ -393,12 +401,12 @@ function GN_componer(){
       if(GN.big.width!==lw*N||GN.big.height!==lh*N){GN.big.width=lw*N;GN.big.height=lh*N;}
       GN.bg.imageSmoothingEnabled=false;GN.bg.clearRect(0,0,GN.big.width,GN.big.height);GN.bg.drawImage(GN.c,0,0,lw,lh,0,0,lw*N,lh*N);
       ctx.imageSmoothingEnabled=N!==K;ctx.imageSmoothingQuality='low';ctx.drawImage(GN.big,ox,oyv+oy,lw*K,lh*K);}
-    else{ctx.imageSmoothingEnabled=false;ctx.drawImage(GN.c,0,0,lw,lh,ox,oyv+oy,lw*N,lh*N);} // entero puro: vecino más cercano, sin paso suave (solo la parte que se usa)
+    else{ctx.imageSmoothingEnabled=false;ctx.drawImage(GN.c,0,0,lw*D,lh*D,ox,oyv+oy,lw*N,lh*N);} // entero puro: vecino más cercano, sin paso suave (solo la parte que se usa)
     ctx.restore();ctx.imageSmoothingEnabled=false;
     for(const[m,fn,op]of GN.luces){ctx.save();try{ctx.setTransform(GN.mat.multiply(m));ctx.globalCompositeOperation=op||'source-over';ctx.imageSmoothingEnabled=true;fn();}catch(e){}ctx.restore();}
     GN.luces.length=0;
   }finally{ctx=c0;}
-  GN.g.save();GN.g.setTransform(1,0,0,1,0,0);GN.g.clearRect(0,0,lw,lh);GN.g.restore();
+  GN.g.save();GN.g.setTransform(1,0,0,1,0,0);GN.g.clearRect(0,0,lw*D,lh*D);GN.g.restore();
 }
 // pausa: los botones salen del último control que se tocó (btn en input.js)
 function drawPause(){
@@ -420,10 +428,10 @@ function drawPause(){
     txt(back?TX.pausa.joyVolvio:(p2?TX.pausa.joy2Fuera:TX.pausa.joyFuera),W/2,153,6,back?'#7dff9a':'#ff8a7a','center');
     txt(back?tx(TX.pausa.joyVolvioSub,{seguir:btn('opt',{i:padLostIdx})}):(p2?TX.pausa.joy2FueraSub:TX.pausa.joyFueraSub),W/2,162,5,'#ddd','center',false);}
   // introducción jugable: OMITIR (con el joystick es la única forma)
-  // (en táctil no: Publicación tiene su propio botón OMITIR INTRO, y ○ en la pausa es seguir). Arriba del título PAUSA.
-  if(typeof IN_activa==='function'&&IN_activa()&&!onTouch()){const s='OMITIR INTRODUCCIÓN',k=btn('bomb'),h=TXT_aj(6)+5,w=botonW(s,k,6),y=Math.max(2,28-h);
+  // (en táctil no: Publicación tiene su propio botón OMITIR INTRO, y [granada] en la pausa es seguir). Arriba del título PAUSA.
+  if(typeof IN_activa==='function'&&IN_activa()&&!onTouch()){const s='OMITIR INTRODUCCIÓN',k=btnMenu('bomb'),h=TXT_aj(6)+5,w=botonW(s,k,6),y=Math.max(2,28-h);
     botonUI(Math.round(W/2-w/2),y,w,h,s,k,{clic:()=>{state='play';IN_omitir();}});}
-  // △ (o Y, o X) dos veces sale al menú: el aviso nombra el botón del joystick que lo apretó
+  // [arma] (o Y, o X) dos veces sale al menú: el aviso nombra el botón del joystick que lo apretó
   if(quitArm>0&&!onTouch()&&(T>>3)%2===0)txt(tx(TX.pausa.confirmarSalir,{salir:btn('quit',pad||onTouch()?undefined:'pad')}),W/2,padLost?141:150,7,'#ff8a7a','center');
 }
 
@@ -443,7 +451,7 @@ function frame(now){
 requestAnimationFrame(frame);
 // ---------- pausa: dificultad y ayudas, para cambiar durante la partida ----------
 // Una franja abajo con 4 botones: DIFICULTAD (◀ ▶ cambia), VIDAS INFINITAS, MENOS DAÑO y MÁS LENTO (se prenden y se
-// apagan). ↓ entra a la franja y pasa de un botón al otro; ↑ vuelve a la tarjeta de controles. ← → o ✕ cambian el elegido.
+// apagan). ↓ entra a la franja y pasa de un botón al otro; ↑ vuelve a la tarjeta de controles. ← → o [salto] cambian el elegido.
 // Con alguna ayuda, la partida queda marcada (récord aparte y sin logros de desafío: partida.js, historial.js).
 let PAU_sel=0; // 0 = la tarjeta de controles · 1..4 = los botones de la franja
 const PAU_ITEMS=()=>[

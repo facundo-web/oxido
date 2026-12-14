@@ -14,7 +14,8 @@
 //     · {fondo:false} sin el recuadro. Tamaño cómodo: 260 × 92 (si el lugar es más chico, se achica entero).
 // Prefijo CTRL_ (lo que se usa de afuera) y CT_ (lo de adentro).
 const CT_TINTA='#120c18';
-const CT_COL={mov:'#8cc0ff',sal:'#7dff9a',dis:'#ff8a7a',gra:'#ffb36b',arm:'#ffe08a',pau:'#d4c4ff',neu:'#e8e0d0'};
+// familia de Óxido (Personajes, entrega 45): disparar hueso, saltar oliva, granada chapa, arma óxido; mover el aro de la palanca, en todo el juego
+const CT_COL={mov:'#d8c07a',movT:'#d8c07a',sal:'#b0bc6a',dis:'#e6dcc6',gra:'#8c98ac',arm:'#c8602c',pau:'#d4c4ff',neu:'#e8e0d0'};
 const CT_SUB='#b9adc8'; // texto secundario ("mantener: rueda")
 const CT_VISTAS={teclado:'TECLADO',flechas:'TECLADO · FLECHAS',simples:'TECLADO · SIMPLES',dos:'TECLADO · DE A 2',pad:'JOYSTICK',tactil:'PANTALLA TÁCTIL'};
 // ---------- teclado de dos esquemas: WASD + J K L (el principal) y flechas + Z X C, activos a la vez ----------
@@ -48,10 +49,10 @@ function CTRL_teclas(){
   if(pressed.right){CTRL_cambiar(1);return true;}
   return false;
 }
-// marca del joystick que se ve: el último que se tocó, si no cualquiera conectado, si no PlayStation
+// marca del joystick que se ve: el último que se tocó, si no cualquiera conectado, si no genérico (nombres neutros)
 function CT_marca(){
   try{let d=devOf();if(d<0)d=devOf('pad');if(d>=0&&padInfo[d])return padInfo[d].brand;}catch(e){}
-  return 'ps';
+  return 'gen';
 }
 // ---------- dibujo en pixel ----------
 function CT_osc(c){ // un tono más oscuro (para el canto de la tecla)
@@ -278,9 +279,10 @@ function CT_cuerpoPad(){
   const W0=100,H0=50,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d');
   const rr=(x,y,x0,y0,x1,y1,r)=>{const cx=Math.max(x0+r,Math.min(x,x1-r)),cy=Math.max(y0+r,Math.min(y,y1-r));return (x-cx)**2+(y-cy)**2<=r*r;};
   const el=(x,y,cx,cy,rx,ry)=>((x-cx)/rx)**2+((y-cy)/ry)**2<=1;
-  const dentro=(x,y)=>{x+=0.5;y+=0.5;return rr(x,y,12,6,85,28,6)||el(x,y,20.5,30,13,15)||el(x,y,76.5,30,13,15);};
+  // mando genérico de Óxido: una tabla redondeada, sin asas, sin panel táctil ni barra de luz (Dirección de Arte)
+  const dentro=(x,y)=>{x+=0.5;y+=0.5;return rr(x,y,8,6,89,40,7);};
   for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){
-    if(dentro(x,y)){g.fillStyle=y<9?'#7a7090':y>38?'#3e374a':'#5a5268';g.fillRect(x,y,1,1);}
+    if(dentro(x,y)){g.fillStyle=y<9?'#7a7090':y>37?'#3e374a':'#5a5268';g.fillRect(x,y,1,1);}
     else if(dentro(x-1,y)||dentro(x+1,y)||dentro(x,y-1)||dentro(x,y+1)){g.fillStyle=CT_TINTA;g.fillRect(x,y,1,1);}}
   return CT_cuerpo=c;
 }
@@ -290,8 +292,7 @@ function CT_disco(cx,cy,col){
   ctx.fillStyle=col;ctx.fillRect(cx-1,cy-3,3,7);ctx.fillRect(cx-2,cy-2,5,5);ctx.fillRect(cx-3,cy-1,7,3);
   ctx.fillStyle='rgba(255,255,255,0.4)';ctx.fillRect(cx-1,cy-3,3,1);
 }
-const CT_SIMB={'✕':["#...#",".#.#.","..#..",".#.#.","#...#"],'○':[".###.","#...#","#...#","#...#",".###."],
-  '□':["#####","#...#","#...#","#...#","#####"],'△':["..#..",".#.#.",".#.#.","#...#","#####"]};
+const CT_SIMB=ICO5; // íconos de acción de 5 × 5 (base.js)
 function CT_boton(cx,cy,nom,col){
   CT_disco(cx,cy,col);
   if(CT_SIMB[nom])CT_px(CT_SIMB[nom],cx-2,cy-2,CT_TINTA);else pfTxt(nom,cx+0.5,cy-3,CT_TINTA,'center');
@@ -299,7 +300,7 @@ function CT_boton(cx,cy,nom,col){
 function CT_rect(x,y,w,h,col){ctx.fillStyle=CT_TINTA;ctx.fillRect(x-1,y-1,w+2,h+2);ctx.fillStyle=col;ctx.fillRect(x,y,w,h);
   if(col!=='#3a3446'){ctx.fillStyle='rgba(255,255,255,0.4)';ctx.fillRect(x,y,w,1);}}
 // qué hace cada botón del joystick (con lo reasignado en OPCIONES → CONTROLES → JOYSTICK, reasignar.js):
-// índice del botón → {col, t (acción), sub}. Sin reasignar: ✕ saltar, ○ granada, □ disparar, △ arma (mantener: rueda),
+// índice del botón → {col, t (acción), sub}. Sin reasignar: [salto] saltar, [granada] granada, [bala] disparar, [arma] arma (mantener: rueda),
 // L1 arma anterior, R1 arma siguiente, R2 disparar, L2 granada, L3 avión (R2 y L2 dejan de disparar o tirar si esa
 // acción se mueve a otro botón).
 const CT_PADACC={jump:['sal','SALTAR'],shoot:['dis','DISPARAR'],bomb:['gra','GRANADA'],swap:['arm','CAMBIAR ARMA','MANTENER: RUEDA'],air:['arm','AVIÓN'],
@@ -314,7 +315,7 @@ function CT_padMapa(){
   return m;
 }
 function CT_layoutPad(){
-  const n=PAD_LBL[CT_marca()]||PAD_LBL.ps,C=CT_COL,apag='#3a3446',M=CT_padMapa(),col=i=>M[i]?M[i].col:apag;
+  const n=PAD_LBL[CT_marca()]||PAD_LBL.gen,C=CT_COL,apag='#3a3446',M=CT_padMapa(),col=i=>M[i]?M[i].col:apag;
   // botones de la cara por POSICIÓN (abajo 0, derecha 1, izquierda 2, arriba 3): el símbolo es el del joystick,
   // el color y el texto son de lo que hace ese botón ahora
   const B={0:[74,24],1:[81,17],2:[67,17],3:[74,10]};
@@ -330,8 +331,8 @@ function CT_layoutPad(){
       ctx.fillStyle=c;ctx.fillRect(cx-2,cy-4,5,9);ctx.fillRect(cx-4,cy-2,9,5);ctx.fillRect(cx-3,cy-3,7,7);
       ctx.fillStyle=c2||(c===apag?'#4a4458':CT_osc(c));ctx.fillRect(cx-1,cy-1,3,3);};
     pal(36,31,C.mov,M[10]&&M[10].col);pal(60,31,col(11));
-    CT_rect(40,9,4,3,apag);CT_rect(53,9,4,3,C.pau);              // CREATE · OPTIONS (fijos)
-    for(const k of [0,1,2,3])CT_boton(...B[k],n[k],col(k));
+    CT_rect(53,9,4,3,C.pau);                                     // OPTIONS: pausa
+    for(const k of [0,1,2,3])CT_boton(...B[k],n[k],M[k]?C.neu:apag); // los 4 iguales: el color va en la línea y el texto
   };
   const L={dib,caja:[0,0,100,50],teclas:[],lineas:[{col:C.mov,pts:[[14,17],[-4,17]]},{col:C.mov,pts:[[30,31],[-2,31],[-2,17]]},{col:C.pau,pts:[[55,7],[55,-6]]}],
     textos:[{t:'MOVER · APUNTAR',x:-6,y:14,col:C.mov,al:'right'},{t:n[9]+': PAUSA',x:55,y:-13,col:C.pau,al:'center'}]};
@@ -344,7 +345,7 @@ function CT_layoutPad(){
   else{if(M[7]){lin(M[7].col,[[82,1],[90,1],[90,-4],[100,-4]]);tx(n[7]+': '+M[7].t,102,-7,M[7].col);}
     if(M[5]){lin(M[5].col,[[85,5],[95,5],[95,-11],[100,-11]]);tx(n[5]+': '+M[5].t,102,-14,M[5].col);}}
   // botones de la cara
-  if(M[3]){lin(M[3].col,[[79,10],[100,10]]);tx(M[3].t,102,7,M[3].col);if(M[3].sub)tx(M[3].sub,102,13,CT_SUB);}
+  if(M[3]){lin(M[3].col,[[79,10],[100,10]]);tx(M[3].t,102,7,M[3].col);if(M[3].sub)tx(M[3].sub,102,13,M[3].col);} // en el color de su acción: en lavanda parecía de GRANADA (Dirección)
   if(M[1]){lin(M[1].col,[[86,17],[95,17],[95,22],[100,22]]);tx(M[1].t,102,19,M[1].col);}
   if(M[0]){lin(M[0].col,[[79,24],[93,24],[93,29],[100,29]]);tx(M[0].t,102,26,M[0].col);}
   if(M[2]){lin(M[2].col,[[67,22],[67,52]]);tx(M[2].t,67,53,M[2].col,'center');}
@@ -354,13 +355,13 @@ function CT_layoutPad(){
   return L;
 }
 // ---------- pantalla táctil ----------
-// colores de los botones reales de tactil.js (✕ azul, ○ rojo, □ rosa, △ verde)
-const CT_TCOL={x:'#8cc0ff',o:'#ff7a7a',c:'#ffaae4',t:'#60eec0'};
-// △ depende de la opción RUEDA (accesible.js): MANTENER = tocar cambia de arma y mantener abre la rueda; TOCAR = tocar
+// colores de los botones reales de tactil.js ([salto] azul, [granada] rojo, [bala] rosa, [arma] verde)
+const CT_TCOL={x:'#b0bc6a',o:'#8c98ac',c:'#e6dcc6',t:'#c8602c'}; // oliva, chapa, hueso y óxido (Personajes, entrega 45)
+// [arma] depende de la opción RUEDA (accesible.js): MANTENER = tocar cambia de arma y mantener abre la rueda; TOCAR = tocar
 // abre o cierra la rueda y deslizar el dedo a un costado cambia de arma (se dibujan flechitas ◀ ▶ junto al botón)
 const CT_ruedaTocar=()=>typeof ACC!=='undefined'&&ACC&&ACC.rueda==='tocar';
-const CT_TACC={x:['✕','SALTAR'],o:['○','GRANADA'],c:['□','DISPARAR'],
-  get t(){return CT_ruedaTocar()?['△','TOCAR: RUEDA · DESLIZAR: ARMA']:['△','ARMA · MANTENER: RUEDA'];}};
+const CT_TACC={x:[ICO.salto,'SALTAR'],o:[ICO.granada,'GRANADA'],c:[ICO.bala,'DISPARAR'],
+  get t(){return CT_ruedaTocar()?[ICO.rueda,'TOCAR: RUEDA · DESLIZAR: ARMA']:[ICO.rueda,'ARMA · MANTENER: RUEDA'];}};
 // flechitas de deslizar a los costados, que se abren y cierran (cx, cy = centro)
 function CT_deslizar(cx,cy,col){
   const t=typeof T==='number'?T:0,d=(t>>3)%3;
@@ -392,7 +393,7 @@ function CTRL_tactilPos(){
 function CT_tactilBarras(x,y,w,h,pos){
   const HCv=typeof HC==='number'?HC:H,lab=[],cxm=x+w/2;
   for(const k of ['x','o','c','t'])if(pos[k])lab.push({k,p:pos[k],t:CT_TACC[k][1],sim:CT_TACC[k][0],col:CT_TCOL[k]});
-  if(pos.palanca)lab.push({k:'pal',p:pos.palanca,t:'MOVER · APUNTAR',col:CT_COL.mov});
+  if(pos.palanca)lab.push({k:'pal',p:pos.palanca,t:'MOVER · APUNTAR',col:CT_COL.movT});
   if(pos.pausa&&state==='play')lab.push({k:'pau',p:pos.pausa,t:'PAUSA',col:CT_COL.pau}); // el II solo se ve jugando
   const orden=(a,b)=>Math.round(a.p.y-b.p.y)||a.p.x-b.p.x; // misma altura: primero el de más adentro
   const lados={der:lab.filter(l=>l.p.x>=cxm).sort(orden),izq:lab.filter(l=>l.p.x<cxm).sort(orden)};
@@ -425,7 +426,7 @@ function CT_tactilBarras(x,y,w,h,pos){
 // Si el rombo está sobre el lienzo (celulares: los botones tapan el borde del juego), cada etiqueta va AFUERA:
 // a la izquierda de todo el rombo (con 9 de aire: el aro del botón real es más grueso que r), a la altura de su botón,
 // alineada a la derecha, y la línea llega al borde del botón
-// (no al centro). ○ (el de la derecha) va por el hueco entre □ y ✕ y entra a su botón por abajo. La palanca, con la
+// (no al centro). [granada] (el de la derecha) va por el hueco entre [bala] y [salto] y entra a su botón por abajo. La palanca, con la
 // etiqueta a su derecha. Si los botones están en las barras negras, fuera del lienzo, va CT_tactilBarras.
 function CT_tactilReal(x,y,w,h,pos){
   const HCv=typeof HC==='number'?HC:H,R=['x','o','c','t'].map(k=>pos[k]).filter(Boolean);
@@ -441,7 +442,7 @@ function CT_tactilReal(x,y,w,h,pos){
   // de abajo para arriba, cada etiqueta al menos 8 por encima de la de abajo
   const yX=yy(X.y),yC=Math.min(yy(Cc.y),yX-9),yO=Math.min(yy((Tt.y+Cc.y)/2),yC-8),yT=Math.min(yy(Tt.y),yO-8);
   a('t',Tt,yT);
-  // ○ (el de la derecha) va por el hueco entre △ y □ y entra a su botón por arriba
+  // [granada] (el de la derecha) va por el hueco entre [arma] y [bala] y entra a su botón por arriba
   {const ox=Math.round(Math.min(O.x,W-3)),adentro=O.x<=W-3,oy=adentro?Math.round(O.y-O.r-1):Math.round(O.y),hy=Math.round((Tt.y+Cc.y)/2);
     pon('o',yO,yO===hy?[[s0,yO],[ox,yO],[ox,oy]]:[[s0,yO],[s0+2,yO],[s0+2,hy],[ox,hy],[ox,oy]]);if(!adentro)flechas.push([W-3,oy,'right',CT_TCOL.o]);}
   a('c',Cc,yC);
@@ -451,18 +452,18 @@ function CT_tactilReal(x,y,w,h,pos){
   // palanca: etiqueta a su derecha (si está fuera del lienzo, a la izquierda de la tarjeta con flechita)
   const P0=pos.palanca;
   if(P0){const ly=yy(P0.y),der=Math.round(P0.x+P0.r);
-    if(der>2){const lx=Math.max(x+8,der+6),py=Math.round(P0.y);ls.push({col:CT_COL.mov,pts:ly===py?[[der+1,ly],[lx-2,ly]]:[[der+1,py],[der+3,py],[der+3,ly],[lx-2,ly]]});aros.push(P0);
-      ts.push({t:'MOVER · APUNTAR',x:lx,y:ly-3,col:CT_COL.mov,al:'left'});}
-    else{const lx=x+8;ls.push({col:CT_COL.mov,pts:[[lx-2,ly],[2,ly]]});flechas.push([2,ly,'left',CT_COL.mov]);
-      ts.push({t:'MOVER · APUNTAR',x:lx,y:ly-3,col:CT_COL.mov,al:'left'});}}
+    if(der>2){const lx=Math.max(x+8,der+6),py=Math.round(P0.y);ls.push({col:CT_COL.movT,pts:ly===py?[[der+1,ly],[lx-2,ly]]:[[der+1,py],[der+3,py],[der+3,ly],[lx-2,ly]]});aros.push(P0);
+      ts.push({t:'MOVER · APUNTAR',x:lx,y:ly-3,col:CT_COL.movT,al:'left'});}
+    else{const lx=x+8;ls.push({col:CT_COL.movT,pts:[[lx-2,ly],[2,ly]]});flechas.push([2,ly,'left',CT_COL.movT]);
+      ts.push({t:'MOVER · APUNTAR',x:lx,y:ly-3,col:CT_COL.movT,al:'left'});}}
   CT_lineas(ls,true);
   for(const p of aros){ctx.strokeStyle=CT_TINTA;ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,p.r+1.5,0,Math.PI*2);ctx.stroke();}
   for(const[fx,fy,dir,col]of flechas)CT_px(dir==='right'?["#..","##.","###","##.","#.."]:["..#",".##","###",".##","..#"],fx-1,fy-2,col);
-  if(desl)CT_deslizar(Tt.x,Tt.y-Tt.r-5,CT_TCOL.t); // arriba de △: deslizar cambia de arma
+  if(desl)CT_deslizar(Tt.x,Tt.y-Tt.r-5,CT_TCOL.t); // arriba de [arma]: deslizar cambia de arma
   for(const t of ts)CT_txtSimb(t);
   pfTxt('EN EL JUEGO',x+w/2,y+3,CT_SUB,'center',CT_TINTA);
 }
-// texto que empieza con un símbolo ✕ ○ □ △: el símbolo en pixel y después las letras
+// texto que empieza con un símbolo [salto] [granada] [bala] [arma]: el símbolo en pixel y después las letras
 function CT_txtSimb(t){
   if(!t.sim){pfTxt(t.t,t.x,t.y,t.col,t.al,CT_TINTA);return;}
   const resto=t.t.slice(2),w=pfW(resto)+7,x0=t.al==='right'?t.x-w:t.al==='center'?t.x-w/2:t.x;
@@ -495,7 +496,7 @@ function CT_layoutCelu(){
       {col:T2.o,pts:[[145,46],[150,46]]},
       {col:T2.x,pts:[[131,60],[131,64],[150,64]]},
       {col:T2.c,pts:[[122,51],[122,72],[150,72]]},
-      {col:C.mov,pts:[[7,46],[-4,46]]},
+      {col:CT_COL.movT,pts:[[7,46],[-4,46]]},
       {col:C.pau,pts:[[8,12],[-4,12]]}],
     textos:[
       ...(CT_ruedaTocar()?[{t:'TOCAR: RUEDA',x:152,y:25,col:T2.t},{t:'DESLIZAR: ARMA',x:152,y:31,col:CT_SUB}]
@@ -503,7 +504,7 @@ function CT_layoutCelu(){
       {t:'GRANADA',x:152,y:43,col:T2.o},
       {t:'SALTAR',x:152,y:61,col:T2.x},
       {t:'DISPARAR',x:152,y:69,col:T2.c},
-      {t:'MOVER',x:-6,y:43,col:C.mov,al:'right'},{t:'Y APUNTAR',x:-6,y:49,col:CT_SUB,al:'right'},
+      {t:'MOVER',x:-6,y:43,col:CT_COL.movT,al:'right'},{t:'Y APUNTAR',x:-6,y:49,col:CT_SUB,al:'right'},
       {t:'PAUSA',x:-6,y:9,col:C.pau,al:'right'}]};
 }
 // ---------- la tarjeta ----------
@@ -519,7 +520,8 @@ function CTRL_dibujar(x,y,w,h,op){
   ctx.save();
   try{
     // táctil con los controles a la vista: tarjeta transparente que señala los botones reales
-    const pos=vista==='tactil'&&CTRL_det==='tactil'?CTRL_tactilPos():null;
+    // en la pausa los botones reales muestran ▶ o van lisos: ahí va el dibujo del celular (Personajes y Dirección)
+    const pos=vista==='tactil'&&CTRL_det==='tactil'&&state!=='pause'?CTRL_tactilPos():null;
     if(op.fondo!==false){ctx.fillStyle=pos?'rgba(18,12,24,0.45)':'rgba(18,12,24,0.82)';ctx.fillRect(x,y,w,h);
       ctx.fillStyle='rgba(243,201,105,0.35)';ctx.fillRect(x,y,w,1);ctx.fillRect(x,y+h-1,w,1);}
     if(pos)CT_tactilReal(x,y,w,h-pie,pos);

@@ -75,6 +75,7 @@ function barcaza(c2,x,y,b){
 
 const BRUMA_PIE={noche:0.5,lluvia:1.0,amanecer:0.5,tarde:0.5,dia:0.38,otra:0.5}; // fuerza de la meseta de bruma al pie (se ajusta midiendo)
 const def={
+  apagado:0.15, // C6: capas medias un 15 % menos saturadas (lejos 2 20 %), para que la figura se lea más clara
   oscPiso:(typeof CA_DECK==='number'?CA_DECK:7)+1, // la oscuridad del piso queda en el muelle: el agua de abajo (camino de nado) no se apaga (regla 2)
   halosAltos:{col:'#96a6cc',a:0.92,r:20,plano:true,alto:40}, // de noche, luz suave detrás de las plataformas altas (regla de Arte)
   pix:1,nat:'noche',semilla:22,paso:'pixel',
@@ -109,7 +110,7 @@ const def={
       P.R(g,0,44,w,h-44,C.mar);
       P.banda(g,w,26,50,C.niebla,0,0.35);}},
     // 3 · lejos 2: grúas de puerto y un portacontenedores sobre el agua del horizonte
-    {id:'lejos 2',par:0.16,ancho:800,y:40,alto:G-40,pie:'auto',nieblaPie:0,
+    {id:'lejos 2',apagado:0.2,par:0.16,ancho:800,y:40,alto:G-40,pie:'auto',nieblaPie:0,
       luces:[{x:76,y:52,r:4,col:'#c8a070',fuerza:0.4,tipo:'ventana'},{x:520,y:58,r:4,col:'#c8a070',fuerza:0.4,tipo:'ventana'}],
       dibujar(g,w,h){
         P.R(g,0,86,w,h-86,C.mar);for(let y=88;y<h;y+=3)P.R(g,0,y,w,1,y%2?C.marHi:C.mar);

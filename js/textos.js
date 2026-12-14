@@ -98,7 +98,7 @@ const TEXTOS={es:{
   // ---------- PAUSA (juego.js) ----------
   pausa:{
     titulo:'PAUSA',controles:'CONTROLES',
-    pie:'{seguir} SEGUIR  ·  {salir} SALIR AL MENÚ',pieTactil:'{ok} SEGUIR  ·  SALIR AL MENÚ', // táctil: las dos palabras se tocan; {ok} = ✕ // táctil: los botones de la pantalla (Código, pedido de Publicación)
+    pie:'{seguir} SEGUIR  ·  {salir} SALIR AL MENÚ',pieTactil:'{ok} SEGUIR  ·  SALIR AL MENÚ', // táctil: las dos palabras se tocan; {ok} = [salto] // táctil: los botones de la pantalla (Código, pedido de Publicación)
     confirmarSalir:'¿SALIR AL MENÚ? {salir} OTRA VEZ',
     dificultad:'DIFICULTAD',
     joyVolvio:'JOYSTICK CONECTADO',joyVolvioSub:'Apretá {seguir} para seguir',
@@ -395,7 +395,7 @@ const TEXTOS={es:{
     escribi:'ESCRIBÍ TU NOMBRE',minimo:'Escribí al menos una letra',
     ultimo:'Es el de la última vez · {ok} para usarlo',
     ayudaTeclado:'Escribí con el teclado · {borrar} borra · {ok} listo',
-    ayudaTactil:'Tocá ESCRIBIR o usá las flechas · ○ borra · ✕ listo',
+    ayudaTactil:'Tocá ESCRIBIR o usá las flechas · '+ICO.volver+' borra · '+ICO.ok+' listo',
     ayudaJoystick:'↑↓ letra · ←→ mover · {borrar} borra · {ok} listo',
     medallas:{oro:'ORO',leyenda:'LEYENDA'},
   },
