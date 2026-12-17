@@ -66,7 +66,7 @@ function MO_updRobot(e){
   if(m&&m.chapa&&!m.chapa.rota&&Math.abs(e.x+7-(m.chapa.x+8))<5){m.chapa.rota=true;MO_ruido(0.3,0.3,2200);MO_tono('square',300,90,0.2,0.05);shake=Math.max(shake,3);
     for(let i=0;i<10;i++)parts.push({k:'p',x:m.chapa.x+8,y:GROUND-2,vx:rand(-1.6,1.6),vy:rand(-2.6,-0.8),g:0.18,life:rand(18,30),maxl:30,size:1,col:i%2?'#ffd25a':'#c9d2dc'});}
   // tiro: tres balas lentas desde el ojo
-  if(pc&&--e.cd<=0){const n=e.burst=(e.burst||0)+1;const ex=e.x+7+e.face*5,ey=e.y+7,a=Math.atan2(pc.y-ey,pc.x-ex);
+  if(pc&&--e.cd<=0){const n=e.burst=(e.burst||0)+1;const o=typeof V3_ojoEndoG==='function'?V3_ojoEndoG(e):null,ex=o?o.x:e.x+7+e.face*5,ey=o?o.y:e.y+7,a=Math.atan2(pc.y-ey,pc.x-ex); // M1 v3: del centro del visor
     eproj.push({kind:'bullet',x:ex,y:ey,vx:Math.cos(a)*1.9,vy:Math.sin(a)*1.9,r:1.8});SFX.shoot&&SFX.shoot();
     if(n<3)e.cd=10;else{e.burst=0;e.cd=Math.round(rand(110,150)*DIFF().fire);}}
   // de cerca, empuja y lastima
@@ -105,11 +105,15 @@ function MO_drawRestos(){
   for(const r of MO_restos){
     const x=r.x+7,g=GROUND,a=r.t>230?(260-r.t)/30:1;ctx.save();ctx.globalAlpha=Math.max(0,a);
     // montón de chapas y caños (como cayeron), con remaches
-    const pl=[[-11,-4,9,4,'#5a4c3e'],[-3,-6,10,6,'#7a6a58'],[6,-3,8,3,'#8a7f72'],[-7,-9,7,3,'#b8ab98'],[2,-10,9,3,'#5a4c3e']];
+    const v3=typeof V3E_restos==='function'?V3E_restos():null; // M1 v3: el montón al doble, de Escenarios (m1-v3-escombros.js)
+    if(v3)ctx.drawImage(v3,x-13,g-12,28,12);
+    else{const pl=[[-11,-4,9,4,'#5a4c3e'],[-3,-6,10,6,'#7a6a58'],[6,-3,8,3,'#8a7f72'],[-7,-9,7,3,'#b8ab98'],[2,-10,9,3,'#5a4c3e']];
     for(const[dx,dy,w,h,c]of pl){ctx.fillStyle='#120c18';ctx.fillRect(x+dx-0.5,g+dy-0.5,w+1,h+1);ctx.fillStyle=c;ctx.fillRect(x+dx,g+dy,w,h);ctx.fillStyle='#c9a43a';ctx.fillRect(x+dx+1,g+dy+1,0.8,0.8);}
-    ctx.strokeStyle='#2f343c';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x-12,g-1);ctx.quadraticCurveTo(x-16,g-8,x-9,g-11);ctx.stroke(); // manguera suelta
+    ctx.strokeStyle='#2f343c';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x-12,g-1);ctx.quadraticCurveTo(x-16,g-8,x-9,g-11);ctx.stroke();} // manguera suelta
+    if(v3&&typeof V3E_visor==='function'&&V3E_visor(x,g,r.t)){ctx.restore();continue;} // M1 v3: cara del ENDO grande que se va apagando
     // el visor: parpadea, intenta dos veces y se apaga
     const on=r.t<150&&(r.t<30?(T>>2)%2:r.t<50||(r.t>=80&&r.t<100)?1:(T>>3)%3===0);
+    if(v3){ctx.fillStyle='#17141f';ctx.fillRect(x-5.5,g-8.5,10,3);} // el visor con tinta de 1 punto alrededor
     ctx.fillStyle=on?'#ffb030':'#4a4038';ctx.fillRect(x-5,g-8,9,2);if(on){ctx.fillStyle='rgba(255,180,50,0.3)';ctx.fillRect(x-7,g-10,13,6);}
     ctx.restore();
   }

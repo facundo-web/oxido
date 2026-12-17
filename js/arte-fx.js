@@ -179,13 +179,17 @@ if(typeof MO_drawM1==='function'){const FX_m1_0=MO_drawM1;MO_drawM1=function(){
       if(m.t%4===0&&m.t<200)parts.push({k:'smoke',col:'225,225,230',x:x0+rand(0,w),y:GROUND-rand(4,14),vx:rand(-0.3,0.3),vy:rand(-0.9,-0.4),life:rand(26,40),maxl:40,size:rand(2,3.5)});}
     // escombros que se apartan cuando el robot sale: se corren y una punta sube 1 px (sin girar); al final parpadean y se van
     if(m.t<600&&!(m.t>520&&(T>>2)%2)){const ap=clamp((m.t-55)/30,0,1),x0=m.fx+1;
-      for(const[dx,w,h,c,sg]of[[-4,9,4,'#5a4c3e',-1],[3,8,6,'#7c848e',-1],[10,10,5,'#9a5a32',1],[17,8,3,'#4e555e',1]])
-        FX_chapa(x0+dx+sg*ap*(14+dx*0.3),GROUND-h,w,h,c,ap>0.5?sg:0);}
-    const c=m.chapa;if(c){const x=Math.round(c.x);
+      [[-4,9,4,'#5a4c3e',-1],[3,8,6,'#7c848e',-1],[10,10,5,'#9a5a32',1],[17,8,3,'#4e555e',1]].forEach(([dx,w,h,c,sg],i)=>{
+        const xx=x0+dx+sg*ap*(14+dx*0.3),al=ap>0.5?sg:0,v3=typeof V3E_escombro==='function'?V3E_escombro(i):null; // M1 v3: sprite de Escenarios (m1-v3-escombros.js)
+        if(!v3)return FX_chapa(xx,GROUND-h,w,h,c,al);
+        const x=Math.round(xx),y=GROUND-h,m=w>>1,izq=al<0?1:0,der=al>0?1:0;                    // misma alza de 1 px por mitad que FX_chapa
+        ctx.drawImage(v3,0,0,(m+1)*2,v3.height,x-1,y-1-izq,m+1,h+2);ctx.drawImage(v3,(m+1)*2,0,v3.width-(m+1)*2,v3.height,x+m,y-1-der,w-m+1,h+2);});}
+    const c=m.chapa;if(c){const x=Math.round(c.x),v3c=typeof V3E_chapa==='function'?V3E_chapa(c.rota):null; // M1 v3: la chapa de Escenarios (m1-v3-escombros.js)
+      if(v3c)ctx.drawImage(v3c,x-1,GROUND-v3c.height/2,18,v3c.height/2);else{
       if(c.rota){ctx.fillStyle='#120c18';ctx.fillRect(x-1,GROUND-3,18,3);ctx.fillStyle='#7d8794';ctx.fillRect(x,GROUND-2,16,2);}
       else{for(const tinta of[true,false])for(let r=0;r<4;r++){const a=Math.round(r*0.75),xa=x+a,ww=16-2*a;
           ctx.fillStyle=tinta?'#120c18':'#9aa4ae';if(tinta)ctx.fillRect(xa-1,GROUND-2-r,ww+2,3);else ctx.fillRect(xa,GROUND-1-r,ww,1);}
-        ctx.fillStyle='#c9d2dc';ctx.fillRect(x+4,GROUND-4,8,1);}}
+        ctx.fillStyle='#c9d2dc';ctx.fillRect(x+4,GROUND-4,8,1);}}}
   }catch(e){return FX_m1_0.apply(this,arguments);}
 };}
 // M2 · charco de nafta del SARGENTO CENIZA (jefes.js): charco en píxeles, aviso que titila y llamas en píxeles

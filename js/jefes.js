@@ -42,15 +42,16 @@ function updBoss(b){
   if(b.burst<=0){b.x+=b.dir*(ph2?0.75:0.45);if(b.x<b.lo){b.x=b.lo;b.dir=1;}if(b.x>b.hi){b.x=b.hi;b.dir=-1;}bossCrush(b);}
   b.face=(P.x+4<b.x+30)?-1:1;
   if(b.burst>0){
-    if(--b.bt<=0){const sx=b.face<0?b.x-3:b.x+b.w+3;
-      eproj.push({kind:'bullet',x:sx,y:GROUND-17,vx:b.face*2.8,vy:0,g:0,r:1.6,t:0});SFX.eshoot();
-      parts.push({k:'flash',x:sx,y:GROUND-17,life:3,maxl:3,size:4});b.burst--;b.bt=ph2?4:6;}
+    if(--b.bt<=0){const bm=typeof V3_escBoca==='function'&&V3_escBoca(b,'rafaga'),sx=bm?bm.x:b.face<0?b.x-3:b.x+b.w+3,sy=bm?bm.y:GROUND-17; // M1 v3: de la boca dibujada
+      eproj.push({kind:'bullet',x:sx,y:sy,vx:b.face*2.8,vy:0,g:0,r:1.6,t:0});SFX.eshoot();
+      parts.push({k:'flash',x:sx,y:sy,life:3,maxl:3,size:4});b.burst--;b.bt=ph2?4:6;}
   }else if(--b.cd<=0){
     const atks=ph2?['shell','mg','shell','mg']:['shell','mg','shell']; // jefe chico: sin drones
     const a=atks[b.seq++%atks.length];
     if(a==='shell'){const n=ph2?3:1;
-      for(let i=0;i<n;i++){const cx=b.face<0?b.x-2:b.x+b.w+2,cy=b.y+9,tx=P.x+4+(i-(n-1)/2)*30;
-        eproj.push({kind:'shell',x:cx,y:cy,vx:(tx-cx)/74,vy:-4,g:0.12,r:3,blast:22,t:0});}
+      const bm=typeof V3_escBoca==='function'&&V3_escBoca(b,'obus'); // M1 v3: de la boca dibujada
+      for(let i=0;i<n;i++){const cx=bm?bm.x:b.face<0?b.x-2:b.x+b.w+2,cy=bm?bm.y:b.y+9,tx=P.x+4+(i-(n-1)/2)*30;
+        eproj.push({kind:'shell',x:cx,y:cy,vx:(tx-cx)/74,vy:bm?-4.2:-4,g:0.12,r:3,blast:22,t:0});} // M1 v3: −4,2 desde la boca dibujada vuela 74 cuadros, como antes (Mecánicas)
       noise(0.3,0.25,600);shake=Math.max(shake,2);b.cd=ph2?80:110;}
     else if(a==='mg'){b.burst=ph2?14:10;b.bt=24;b.cd=ph2?70:100;}
     else{enemies.push(mkDrone(camX+VW+10,40),mkDrone(camX-20,55));b.cd=90;}
@@ -293,7 +294,8 @@ function updBulon(b){
   case 'shellsT':{ground();b.raise=Math.min(1,b.raise+0.08);const n=ph2?3:2,gap=14;
     if(b.mt>=30&&(b.mt-30)%gap===0&&b.shots<n){
       const m=bulonMuzzle(b),tx=pcx+(b.shots-(n-1)/2)*34;
-      eproj.push({kind:'shell',x:m.x,y:m.y,vx:clamp((tx-m.x)/74,-3.2,3.2),vy:-4,g:0.12,r:3,blast:22,t:0});
+      eproj.push({kind:'shell',x:m.x,y:m.y,vx:clamp((tx-m.x)/74,-3.2,3.2),vy:m.v3?-3.85:-4, // M1 v3: −3,85 desde la boca dibujada vuela 74 cuadros, como antes (Mecánicas)
+       g:0.12,r:3,blast:22,t:0});
       parts.push({k:'flash',x:m.x,y:m.y,life:4,maxl:4,size:6});noise(0.3,0.25,600);shake=Math.max(shake,2);b.x-=b.face*1.5;b.shots++;}
     if(b.shots>=n&&b.mt>=30+n*gap+10){b.mode='walk';b.cd=ph2?55:80;}
     b.x=clamp(b.x,edgeL,edgeR);break;}

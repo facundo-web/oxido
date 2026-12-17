@@ -17,7 +17,8 @@ function altoMax(){return tamano==='grande'&&!(navigator.maxTouchPoints>0)?Math.
 // si el mundo no llena el alto del lienzo (zoom abierto en una arena, o los menús), se centra con barras: este es el corrimiento
 const camOY=()=>Math.max(0,(HC-H*ZOOM)/2);
 const ZOOM_GRANDE_TACTIL=1.35; /* en táctil, el de antes: con 1,6 se veía un 18 % menos de camino antes de los botones de la derecha (Publicación y Dirección de Arte, 13 dic) */
-const zoomBase=()=>tamano==='grande'?(navigator.maxTouchPoints>0?ZOOM_GRANDE_TACTIL:ZOOM_GRANDE):1;
+const ZOOM_M1=2.0; /* M1 v3 en Mac: el héroe ocupa el 20 % del alto (ficha relacion-m1, Facu 14 dic). Táctil: se revisa con Publicación */
+const zoomBase=()=>tamano==='grande'?(navigator.maxTouchPoints>0?ZOOM_GRANDE_TACTIL:(typeof DBL_on==='function'&&DBL_on()&&typeof levelIdx!=='undefined'&&levelIdx===0?ZOOM_M1:ZOOM_GRANDE)):1;
 // de coordenadas del mundo a coordenadas del HUD (para lo que vuela al marcador)
 // del mundo al HUD. Con la grilla nítida entera (base.js, GN) el mundo va a N px de pantalla por unidad, no a S×ZOOM:
 // HZ() es la escala que de verdad se ve (lo que se ubica sobre el mundo no se corre)
@@ -38,7 +39,11 @@ function camZoomStep(){
   // jugadores que cuentan para encuadrar en vertical: vivos y ya dentro del mundo
   // (el que revive cayendo desde arriba de todo aparece desde afuera, como siempre, y no arrastra la cámara)
   let top=1e9,bot=-1e9,n=0;
-  for(const p of players)if(!p.dead&&!p.burbuja){const o=p.ride||p;if((o.y<-2&&!(typeof CA_on==='function'&&CA_on()))||p.reaparece)continue;n++;top=Math.min(top,o.y);bot=Math.max(bot,o.y+(o.h||18));}
+  // M1 v3 (Mecánicas, Dirección 15 dic; solo M1 con doble): arriba de y −2 se saltea SOLO al que reaparece cayendo (p.cae, de
+  // respawnPlayer). Antes se salteaba a todos: en un salto alto la cámara bajaba mientras el héroe subía. Lo general va con parp(n).
+  const camM1=typeof DBL_on==='function'&&DBL_on()&&typeof levelIdx!=='undefined'&&levelIdx===0;
+  for(const p of players)if(!p.dead&&!p.burbuja){const o=p.ride||p;if(p.cae&&p.onGround)p.cae=0;
+    if((o.y<-2&&!(typeof CA_on==='function'&&CA_on())&&!(camM1&&!p.cae))||p.reaparece)continue;n++;top=Math.min(top,o.y);bot=Math.max(bot,o.y+(o.h||18));}
   const arenaJefe=lock&&(lock.a.boss||lock.a.mini);
   let meta=arenaJefe?1:zoomBase();
   // de a 2, si uno está muy arriba (jetpack, plataforma alta) y el otro abajo, el zoom se abre lo justo para que entren los dos

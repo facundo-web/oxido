@@ -56,7 +56,8 @@ function ARM_apunta(e){
 // ================== disparo ==================
 // devuelve true mientras sigue tirando (ráfaga de la ametralladora, chorro del lanzallamas)
 function ARM_tira(e,d){
-  const w=e.arma,fc=e.face,ex=e.x+e.w/2,sx=ex+fc*(w==='rocket'?12:w==='heavy'?13:11),sy=e.y+(w==='rocket'?7:9);
+  const w=e.arma,fc=e.face,ex=e.x+e.w/2,vb=typeof V3_bocaEnemigo==='function'?V3_bocaEnemigo(e):null, // M1 al doble: la punta del arma girada
+    sx=vb?vb.x:ex+fc*(w==='rocket'?12:w==='heavy'?13:11),sy=vb?vb.y:e.y+(w==='rocket'?7:9);
   const ty=P.y+(P.crouch?11:8);
   switch(w){
   case 'heavy':{ // ráfaga de 3, un poco más rápida que la bala común

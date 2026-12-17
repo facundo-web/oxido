@@ -8,7 +8,14 @@
 // · Ojo: copiar un lienzo _x2 a otro lienzo pide drawImage(img,0,0,w,h); con (img,x,y) sale a la mitad.
 // · El borde de luz de un lienzo _x2 se hace con DOB_luz (tinta de 2 y luz de 2 por dentro) en vez de LUZ_procesar.
 // · El arma del jugador con set al doble sale con DOB_arma (que para lo que no conoce, como el arpón, llama a la de hoy).
-const DOBLE=/[?&]doble=1\b/.test(location.search);let DBL_m1=false;
+// M1 v3 (Facu, 14 dic: "Sí, programala"): en Mac (sin pantalla táctil) M1 va al doble por defecto, sin ?doble=1.
+// Las otras misiones quedan como hoy. DOBLE dice si se instala lo del doble; DBL_on() si rige en este momento.
+// ?doble=0 lo apaga también en M1 (para comparar).
+const DBL_URL=/[?&]doble=1\b/.test(location.search),DBL_M1=!(navigator.maxTouchPoints>0)&&!/[?&]doble=0\b/.test(location.search);
+const DOBLE=DBL_URL||DBL_M1;let DBL_m1=false;
+const DBL_JUEGO=new Set(['play','pause','win','over','trans','split','fin']); // pantallas donde se ve el mundo de la misión
+function DBL_enM1(){return typeof levelIdx!=='undefined'&&levelIdx===0&&typeof state!=='undefined'&&DBL_JUEGO.has(state);}
+function DBL_on(){return DBL_URL||(DBL_M1&&DBL_enM1());}
 function DBL_marcar(set){
   if(!set)return set;const m=v=>{if(Array.isArray(v))v.forEach(c=>{if(c&&c.getContext)c._x2=true;});};
   for(const k in set){const v=set[k];if(k==='lo'&&v&&typeof v==='object')for(const q in v)m(v[q]);else m(v);}
@@ -21,7 +28,7 @@ if(DOBLE){
       if(arguments.length===9)return di0.call(this,img,a*2,b*2,c*2,d*2,e,f,g,h);} /* recortes (retrato del HUD: 0,0,14,8) en unidades de hoy */
     return di0.apply(this,arguments);};}
   // héroes: charSet devuelve el set al doble si Personajes ya lo dibujó (por ahora FACU); si no, el de hoy
-  try{const cs0=charSet,cache={};charSet=function(ci,k){const key=ci+'|'+(k|0);
+  try{const cs0=charSet,cache={};charSet=function(ci,k){if(!DBL_on())return cs0.apply(this,arguments);const key=ci+'|'+(k|0);
       if(!(key in cache)){let d=null;try{d=typeof DOB_build==='function'?DOB_build(ci,k|0):null;}catch(e){d=null;}cache[key]=d?DBL_marcar(d):null;}
       const d=cache[key];if(!d)return cs0.apply(this,arguments);return typeof LUZ_setCon==='function'?LUZ_setCon(d):d;};}catch(e){}
   // enemigos de M1: los chatarreros que arma PA_armar(0) (pieles-arte.js) en PI_CACHE[0] y PA_W[0] (el destello blanco),

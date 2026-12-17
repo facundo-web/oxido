@@ -29,9 +29,10 @@ function updEnemy(e){
       e.vx=0;
       if(--e.t<=0){
         let sigue=false; // ráfaga o chorro de fuego: sigue apuntando hasta terminar
-        if(e.type==='grenadier'){eproj.push({kind:'egren',x:ex,y:e.y+4,vx:e.face*clamp(d/45,0.8,2.6),vy:-3.2,g:0.14,r:2.5,blast:16,t:0});SFX.toss();}
+        if(e.type==='grenadier'){const ts=typeof V3_tuercaSalida==='function'?V3_tuercaSalida(e):null; // M1 al doble: de la mano
+          eproj.push({kind:'egren',x:ts?ts.x:ex,y:ts?ts.y:e.y+4,vx:e.face*clamp((ts?d-Math.abs(ts.x-ex):d)/45,0.8,2.6),vy:-3.2,g:0.14,r:2.5,blast:16,t:0});SFX.toss();}
         else if(e.arma)sigue=ARM_tira(e,d);
-        else{const sx=ex+e.face*8,sy=e.y+9,dy=(P.y+(P.crouch?11:8))-sy,sp=2.1,tt=Math.max(1,d/sp);
+        else{const vb=typeof V3_bocaEnemigo==='function'?V3_bocaEnemigo(e):null,sx=vb?vb.x:ex+e.face*8,sy=vb?vb.y:e.y+9,dy=(P.y+(P.crouch?11:8))-sy,sp=2.1,tt=Math.max(1,d/sp);
           eproj.push({kind:'bullet',x:sx,y:sy,vx:e.face*sp,vy:clamp(dy/tt,-0.9,0.9),g:0,r:1.6,t:0});SFX.eshoot();
           parts.push({k:'flash',x:sx,y:sy,life:3,maxl:3,size:3});e.rec=1.3;}
         if(!sigue){e.state='walk';e.post=e.type==='grenadier'?9:8;e.cd=rand(70,140)*(e.type==='shield'?1.3:1)*DIFF().fire*(e.arma?ARM_W[e.arma].cd:1);}

@@ -4,6 +4,144 @@
 // Todo a 1 px = 1 px del lienzo (pix:1). Lo lejano frío, claro y con niebla; lo cercano cálido por los tachos con fuego.
 // Estado que puede mover el momento "¡ESO ES NUESTRO!" (momentos.js): el camión de la banda en la loma del fondo.
 // ESC_M1.camion = {x (en la capa de chatarra), brillo 0..1 (el diente bajo la lona), tasador (silueta arriba)}; null = no se dibuja.
+// Tacho con fuego en la capa de chatarra: los mismos colores que el del piso, a 0,8, apoyado en (x, y) = cima de la montaña.
+// Lo dibuja la capa de bruma (misma paralaje 0,7 que la chatarra): queda encima de la bruma con un velo propio y no se pierde.
+// Además, un charco cálido chato a la altura de los pies debajo de cada tacho (sin luz alta detrás de las cabezas).
+// Pruebas (14 dic): la base del tacho va siempre por encima de G−30 (una figura de pie mide 18–22), y la tinta de las laderas
+// se corta en los 20 de abajo, que quedan detrás de las piernas (ahí la montañita es solo relleno claro).
+function ESC_M1tachosVivo(c2,ox,oy,c,a){const k=ESC_M1.capaTachos;if(!k||!k.tachos)return;
+  const top=oy-c.y+k.y,piso=Math.round(top+k.alto);
+  k.tachos.forEach(([lx,ly],i)=>ESC_cada(k,ox,lx,24,X=>{X=Math.round(X);
+    c2.save();c2.globalAlpha=0.85;ESC_M1tacho(c2,X,Math.round(top+Math.min(ly,10)),i,piso);c2.restore();
+    if(typeof ESC_glow==='function'){c2.save();c2.globalCompositeOperation='lighter';c2.globalAlpha=0.22;c2.drawImage(ESC_glow('#ff8240'),X+4-30,piso-3,60,7);c2.restore();}}));
+  for(const V of ESC_M1V)if(!V.dbl||ESC_M1dbl())ESC_M1velo(c2,top,piso,a,V);
+  ESC_M1resplandor(c2,piso,a);if(ESC_M1dbl())for(const B of ESC_M1B)ESC_M1banda(c2,piso,a,B);ESC_M1nubes(c2,piso,a);}
+// velo de la franja del salto (Dirección, 14 dic): en x 1100–1300 de mundo, del piso a la altura del salto, el fondo se aclara un
+// paso (tacho, chatarra y bruma, después de todo el fondo y antes de plataformas y figuras) para que la tinta de las figuras dé 3:1.
+// Bordes suaves de 40 a los costados y de 14 arriba: se lee como bruma, no como una mancha.
+// Zonas (Dirección, 14 dic, barrido de M1): 1040–1350 (la de x 1100–1300, ampliada a los saltos de 1040 y 1340), 1490–1560, 1960–2060, 2700–2860 (la pila de escalones, 15 dic), 250–300, 1215–1265 y 1590–1650 desde más arriba (el farol y la torre de la capa media detrás de las armas en las plataformas altas, 15 dic), 2880–2940 y 2300–2500 con el
+// alfa mínimo que lleva la loma de chatarra de atrás a 3:1 (cuanto menos velo, menos cambian los destellos con movimiento reducido).
+// Las zonas con dbl:1 (las del 15 dic) y todo lo del 15 dic en este archivo rigen solo con doble (Mac): en celular M1 queda como en 41008db.
+const ESC_M1V=[{x0:1040,x1:1350,borde:40,arriba:92,lleno:106,alfa:0.2},{x0:1490,x1:1560,borde:30,arriba:92,lleno:106,alfa:0.14},{x0:1960,x1:2060,borde:40,arriba:92,lleno:106,alfa:0.25},{x0:2880,x1:2940,borde:30,arriba:92,lleno:106,alfa:0.14},{x0:2700,x1:2860,borde:30,arriba:88,lleno:100,alfa:0.12,dbl:1},{x0:1215,x1:1265,borde:30,arriba:60,lleno:72,alfa:0.3,dbl:1},{x0:250,x1:300,borde:30,arriba:92,lleno:106,alfa:0.14,dbl:1},{x0:1590,x1:1650,borde:30,arriba:30,lleno:44,alfa:0.15,dbl:1},{x0:2300,x1:2500,borde:40,arriba:92,lleno:106,alfa:0.14}];
+// resplandor de la ciudad (Dirección de Arte, 15 dic): de noche, una niebla quieta a la altura de los techos de la capa media
+// (y 72–112, llena de 84 a 100, bordes en degradé suave). El dron ya no tiene filo de noche y vuela a esa altura (y 79–100 en
+// Mac): con esto los techos de atrás quedan un paso más lejos y su tinta da 3:1. Nada se mueve ni parpadea.
+const ESC_M1dbl=()=>typeof DOBLE!=='undefined'&&!!DOBLE; // lo de la cámara real (15 dic) rige solo con doble: en celular M1 queda como estaba
+const ESC_M1RES={arriba:72,lleno0:84,lleno1:100,abajo:112,horas:{noche:[0.3,'#90a8d0'],nocheD:[0.5,'#90a8d0',{arriba:44,lleno0:56}],tarde:[0.3,'#b4a0cc'],amanecer:[0.25,'#c8a8c0']}}; // de tarde y al amanecer también (barrido de plataformas, 15 dic): los techos del medio, con la cámara alta, quedaban detrás de las armas
+function ESC_M1resplandor(c2,piso,a){const hs=ESC_M1RES.horas,hr=a&&(ESC_M1dbl()&&hs[a.hora+'D']||hs[a.hora]);if(!hr||!ESC_M1dbl())return;const R=hr[2]?Object.assign({},ESC_M1RES,hr[2]):ESC_M1RES,kc=hr[1]+'|'+R.arriba;ESC_M1.resCvs=ESC_M1.resCvs||{};ESC_M1.resCv=ESC_M1.resCvs[kc];
+  if(!ESC_M1.resCv){const h=R.abajo-R.arriba,cv=document.createElement('canvas');cv.width=1;cv.height=h*4;const g=cv.getContext('2d'),img=g.createImageData(1,cv.height),c=ESC_rgb(hr[1]);
+    const sm=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
+    for(let y=0;y<cv.height;y++){const wy=R.arriba+y/4,k=wy<R.lleno0?sm((wy-R.arriba)/(R.lleno0-R.arriba)):wy>R.lleno1?sm((R.abajo-wy)/(R.abajo-R.lleno1)):1;
+      img.data[y*4]=c[0];img.data[y*4+1]=c[1];img.data[y*4+2]=c[2];img.data[y*4+3]=Math.round(255*k);}
+    g.putImageData(img,0,0);ESC_M1.resCv=ESC_M1.resCvs[kc]=cv;}
+  const y0=piso-(GROUND-R.arriba);c2.save();c2.globalAlpha=hr[0];c2.imageSmoothingEnabled=false;
+  c2.drawImage(ESC_M1.resCv,-2,Math.round(y0),VW+4,R.abajo-R.arriba);c2.restore();}
+// bandas de bruma (Dirección de Arte, 15 dic, vuelta 4 de la cámara real): tres lugares donde la tinta de un héroe caía sobre un fondo
+// oscuro (< 3:1) a una hora. Una bruma quieta y local, solo con doble y solo a esa hora, de bordes en degradé (costados y arriba y
+// abajo), sin cortes rectos. x 2502 de noche: solo la franja del salto de la plataforma (y 98), x 2488–2566 e y 18–96 (la pluma de la grúa
+// pasa a la altura de la cabeza: ahí se aclara); a los costados la grúa y la montaña quedan con su tinta y su valor (Arte, 15 dic); la franja estrellada de arriba no cambia. x 20 de día y al amanecer: lo que se ve por la hoja abierta del portón. x 762 de tarde: los techos
+// de la capa media detrás de las piernas en la bajada de la plataforma (y 120).
+const ESC_M1B=[{x0:2488,x1:2566,borde:22,arriba:18,lleno0:30,lleno1:84,abajo:96,horas:{noche:[0.5,'#90a8d0']}},
+  {x0:0,x1:48,borde:24,arriba:104,lleno0:116,lleno1:150,abajo:158,horas:{dia:[0.35,'#a8a4d0'],amanecer:[0.35,'#c8a8c0']}},
+  {x0:700,x1:790,borde:30,arriba:56,lleno0:66,lleno1:86,abajo:98,horas:{tarde:[0.4,'#b4a0cc']}}];
+function ESC_M1banda(c2,piso,a,B){const hr=a&&B.horas[a.hora];if(!hr)return;const cx=typeof camX==='number'?camX:0,s0=B.x0-B.borde-cx,w=B.x1-B.x0+2*B.borde;
+  if(s0+w<-2||s0>VW+2)return;const kc=B.x0+'|'+hr[1];ESC_M1.bandaCvs=ESC_M1.bandaCvs||{};let cv=ESC_M1.bandaCvs[kc];
+  if(!cv){const h=B.abajo-B.arriba;cv=document.createElement('canvas');cv.width=w;cv.height=h*4;const g=cv.getContext('2d'),img=g.createImageData(w,cv.height),c=ESC_rgb(hr[1]);
+    const sm=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
+    for(let y=0;y<cv.height;y++){const wy=B.arriba+y/4,ky=wy<B.lleno0?sm((wy-B.arriba)/(B.lleno0-B.arriba)):wy>B.lleno1?sm((B.abajo-wy)/(B.abajo-B.lleno1)):1;
+      for(let x=0;x<w;x++){const kx=sm(Math.min(x,w-1-x)/B.borde),i=(y*w+x)*4;img.data[i]=c[0];img.data[i+1]=c[1];img.data[i+2]=c[2];img.data[i+3]=Math.round(255*kx*ky);}}
+    g.putImageData(img,0,0);cv=ESC_M1.bandaCvs[kc]=cv;}
+  const y0=piso-(GROUND-B.arriba);c2.save();c2.globalAlpha=hr[0];c2.drawImage(cv,Math.round(s0),Math.round(y0),w,B.abajo-B.arriba);c2.restore();}
+// nubes bajas de las arenas (Dirección de Arte, 15 dic, cámara real): mientras se pelea, las dos arenas van con zoom 1 y se ve
+// todo el cielo; en lo alto del salto la tinta del héroe caía sobre el cielo oscuro (1:1). Un banco de nubes quieto (también con
+// movimiento reducido), en x 1040–1360 y 2980–3300 de mundo. Solo con doble; de día no van (el cielo de día ya da 3:1).
+// Dibujo (segunda vuelta de Arte): todo hecho de bollos redondos que se pisan, sin ningún borde recto. Las ilumina la ciudad desde
+// abajo: cuerpo en el tono hondo, la base de cada bollo una franja irregular más clara y el filo de abajo de los bollos más bajos
+// en el tono claro. Abajo, bollos de distintos tamaños que bajan distinto, con cielo entre ellos. A los costados se achican hasta
+// bollos sueltos. Hueco alrededor de la luna (se ve entera). Arriba, la franja oscura con estrellas: y < 13 donde se salta alto
+// (sobre las plataformas de 1230 y 3176) y y < 22 en el resto.
+const ESC_M1NUB={zonas:[1040,2980],ancho:320,borde:96,alto:92,
+  altos:[[1196,1314],[3146,3240]], // x de mundo donde el salto llega a y ≈ 24: ahí la nube empieza en y 13
+  luna:{x:202,y:68,r:10}, // la luna, en el lienzo de la capa con la cámara de la arena (zoom 1, camY 0): en pantalla cae en (182, 62)
+  horas:{noche:['#a6aecb','#8c96ba','#737ea6'],tarde:['#cbbcda','#ae9fc8','#9585b1'],amanecer:['#dcc0cc','#c2a4b8','#a78ca2']}};
+function ESC_M1nubeCv(col,z,hora){const N=ESC_M1NUB,P0=N.borde,W=N.ancho+2*P0,H=N.alto,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const g=cv.getContext('2d'),hs=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s);},m=new Uint8Array(W*H),k=new Uint8Array(W*H);
+  const sm=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
+  const peso=x=>x<P0?sm(x/P0):x>W-P0?sm((W-x)/P0):1; // 1 dentro de la arena, baja a 0 en los costados
+  const tope=x=>{const wx=z-P0+x;let d=99;for(const[a,b]of N.altos)d=Math.min(d,wx<a?a-wx:wx>b?wx-b:0);return 13+9*sm(d/24);};
+  // un bollo: arriba el tono hondo (2), su base una franja irregular más clara (1); los que se pintan después tapan a los de antes
+  // filo (luna=true): medialuna en el tono claro, gruesa abajo al centro (hasta 3) y que se afina hasta desaparecer antes de los costados
+  const bollo=(cx,cy,r,sd,luna)=>{if(r<1.5)return;cx=Math.max(r+1,Math.min(W-2-r,cx));const lim=cy+r*(0.1+0.35*hs(sd)),gr=Math.min(3,0.6+r*0.2);
+    for(let y=Math.max(0,Math.floor(cy-r));y<Math.min(H,Math.ceil(cy+r+1));y++)for(let x=Math.floor(cx-r);x<=Math.ceil(cx+r);x++){
+      const dd=Math.hypot(x-cx,y-cy);if(dd>r)continue;const i=y*W+x,bs=y>lim+Math.round((hs(x*3.3+sd)-0.5)*2);m[i]=1;k[i]=bs?1:2;
+      if(luna&&dd>0){const c=(y-cy)/dd,t=gr*(c-0.55)/0.45;if(t>0&&r-dd<t)k[i]=0;}}};
+  // 1 · fila de arriba: bollos que fijan la cima (nunca más arriba que el tope)
+  for(let i=0,x=2;x<W-2;i++){const w=peso(x),r=Math.round((5+hs(i*3.7)*7)*(0.25+0.75*w));
+    if(w>0.3||hs(i*9.1)<0.35*w+0.1){const t=tope(x),cy=Math.round(t+r+hs(i*2.3)*4+(1-w)*18);bollo(x,cy,r,i);}
+    x+=Math.max(3,Math.round(r*(0.8+hs(i*7.7)*0.8)));}
+  // 2 · cuerpo: dos filas de bollos grandes (rellenan sin rectángulos)
+  for(let f=0;f<2;f++)for(let i=0,x=4;x<W-4;i++){const w=peso(x);if(w<0.45&&hs(i*5.9+f)>w)continue;const r=Math.round((8+hs(i*4.4+f*9)*5)*(0.35+0.65*w));
+    bollo(x+Math.round((hs(i+f*3)-0.5)*6),Math.round(30+f*12+(1-w)*8+hs(i*1.9+f)*4),r,100+i+f*50);x+=Math.max(4,Math.round(r*0.9));}
+  // 2a · relleno entre el cuerpo y el cierre (sin esto quedan agujeritos de cielo hondo en y ≈ 52)
+  for(let i=0,x=3;x<W-3;i++){const w=peso(x),r=9+Math.round(hs(i*6.1)*3);if(w>=0.6)bollo(x,Math.round(52+hs(i*1.7)*3-(1-w)*20),r,120+i);x+=w>=0.6?Math.max(4,Math.round(r*0.8)):3;}
+  // 2b · cierre del cuerpo: bollos de 8 a 11 cuya base queda entre y 69 y 74 del lienzo (y 59–64 de mundo: más arriba el cielo de la tarde tiene un escalón hondo en y 56–59)
+  for(let i=0,x=3;x<W-3;i++){const w=peso(x),r=8+Math.round(hs(i*7.3)*3);if(w>=0.6)bollo(x,Math.round(61+hs(i*2.7)*2-(1-w)*20),r,150+i);x+=w>=0.6?Math.max(4,Math.round(r*(0.6+hs(i*4.9)*0.4))):3;}
+  // 3 · abajo, grupos que cuelgan, sin patrón: tres tamaños (chico 3–5, mediano 6–8, grande 10–13) mezclados, separaciones de 2 a 30
+  // y cuelgues distintos; el tamaño principal de un grupo nunca repite el del grupo anterior. Solo los que más cuelgan llevan filo
+  {let q=0,ant=-1;const rn=()=>hs(1000+(q++)*7.31),TAM=[[3,2],[6,2],[10,3]];
+    for(let x=4+Math.round(rn()*12);x<W-6;){const w=peso(x);
+      if(w<=0.7){if(rn()<w+0.2)bollo(x,Math.round(56+rn()*6-(1-w)*16),Math.round(2+w*5),400+q);x+=7+Math.round(rn()*12);continue;}
+      let t=Math.floor(rn()*3);if(t===ant)t=(t+1+Math.floor(rn()*2))%3;ant=t;
+      const r=Math.round((TAM[t][0]+rn()*TAM[t][1])*(0.1+0.9*w)),cy=Math.round(66+(t===2?rn()*9:t===1?rn()*7:rn()*5)-(1-w)*24);
+      bollo(x,cy,r,400+q,cy+r>=77);let ext=r;
+      const n=Math.floor(rn()*3); // 0, 1 o 2 compañeros, de otro tamaño, a un lado o al otro y más arriba o más abajo
+      for(let c=0;c<n;c++){const tc=(t+1+Math.floor(rn()*2))%3,rc=Math.round((TAM[tc][0]+rn()*TAM[tc][1])*(0.1+0.9*w)),lado=rn()<0.5?-1:1,
+        xc=x+lado*(r+rc-2-Math.round(rn()*3)),yc=Math.round(cy+(rn()-0.6)*8);bollo(xc,yc,rc,450+q,yc+rc>=77);if(lado>0)ext=Math.max(ext,r+2*rc-2);}
+      x+=ext+r+2+Math.round(rn()*rn()*30);}}
+  // 4 · bollos sueltos en los costados, cada vez más chicos
+  for(let i=0;i<16;i++){const lado=i%2,u=hs(i*4.1),x=lado?W-3-Math.round(u*P0*0.85):2+Math.round(u*P0*0.85),w=peso(x);bollo(x,Math.round(28+hs(i*8.2)*20),Math.round(1.5+w*5+hs(i*6.3)*2),300+i);}
+  // 5 · hueco de la luna (solo de noche: con la franja de estrellas es lo que dice «noche»): varios bollos de cielo, borde irregular
+  if(hora==='noche'){const L=N.luna,lx=P0+L.x,ly=L.y;for(let q=0;q<7;q++){const a=q/7*Math.PI*2,rr=q?L.r*0.55:L.r*0.8,cx=lx+(q?Math.cos(a)*L.r*0.45:0),cy=ly+(q?Math.sin(a)*L.r*0.4:0);
+    for(let y=Math.max(0,Math.floor(cy-rr));y<Math.min(H,cy+rr+1);y++)for(let x=Math.floor(cx-rr);x<=cx+rr;x++)if((x-cx)**2+(y-cy)**2<=rr*rr)m[y*W+x]=0;}}
+  const img=g.createImageData(W,H),c=col.map(ESC_rgb);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!m[i])continue;let t=k[i];
+    const o=i*4;img.data[o]=c[t][0];img.data[o+1]=c[t][1];img.data[o+2]=c[t][2];img.data[o+3]=255;}
+  g.putImageData(img,0,0);return cv;}
+function ESC_M1nubes(c2,piso,a){const N=ESC_M1NUB,col=a&&N.horas[a.hora];if(!col||!ESC_M1dbl())return;const cx=typeof camX==='number'?camX:0;
+  ESC_M1.nubCvs=ESC_M1.nubCvs||{};const y0=Math.round(piso-GROUND)-10; // misma referencia que los velos (piso de la capa de bruma)
+  for(const z of N.zonas){const s0=z-N.borde-cx;if(s0+N.ancho+2*N.borde<-2||s0>VW+2)continue;const key=a.hora+z;
+    const cv=ESC_M1.nubCvs[key]||(ESC_M1.nubCvs[key]=ESC_M1nubeCv(col,z,a.hora));c2.drawImage(cv,Math.round(s0),y0);
+    // la luna de la capa de cielo (de noche), otra vez encima del resplandor (si no, en el hueco queda solo su brillo): la misma medialuna
+    if(a.hora==='noche'&&typeof ZOOM!=='undefined'&&ZOOM===1&&Math.round(cx)===z){const L=N.luna,mx=L.x,my=y0+L.y;c2.fillStyle='#e8e4f4';
+      for(let dy=-6;dy<=6;dy++)for(let dx=-6;dx<=6;dx++)if(dx*dx+dy*dy<=36&&(dx-3)**2+(dy+2)**2>25)c2.fillRect(mx+dx,my+dy,1,1);}}}
+function ESC_M1velo(c2,top,piso,a,V){const cx=typeof camX==='number'?camX:0,s0=V.x0-V.borde-cx,s1=V.x1+V.borde-cx;
+  if(s1<-2||s0>VW+2)return;
+  const kw=(V.x1-V.x0)+'/'+V.borde;ESC_M1.veloCvs=ESC_M1.veloCvs||{};ESC_M1.veloCv=ESC_M1.veloCvs[kw]&&ESC_M1.veloCvs[kw].cv;ESC_M1.veloCol=ESC_M1.veloCvs[kw]&&ESC_M1.veloCvs[kw].col;
+  if(!ESC_M1.veloCv){const cv=document.createElement('canvas');cv.width=V.x1-V.x0+2*V.borde;cv.height=64;const g=cv.getContext('2d'),img=g.createImageData(cv.width,cv.height);
+    const sm=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
+    for(let y=0;y<cv.height;y++){const ky=sm(y/(V.lleno-V.arriba));for(let x=0;x<cv.width;x++){const kx=sm(Math.min(x,cv.width-1-x)/V.borde),i=(y*cv.width+x)*4;img.data[i]=img.data[i+1]=img.data[i+2]=255;img.data[i+3]=Math.round(255*kx*ky);}}
+    g.putImageData(img,0,0);ESC_M1.veloCv=cv;ESC_M1.veloCol={};ESC_M1.veloCvs[kw]={cv,col:ESC_M1.veloCol};}
+  const col=a&&a.hora==='noche'?'#9aa4cc':'#a8a4d0';let t=ESC_M1.veloCol[col];
+  if(!t){const src=ESC_M1.veloCv;t=document.createElement('canvas');t.width=src.width;t.height=src.height;const g=t.getContext('2d');g.drawImage(src,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,t.width,t.height);ESC_M1.veloCol[col]=t;}
+  const y0=piso-(GROUND-V.arriba); // piso = el piso de la capa (GROUND en reposo)
+  c2.save();c2.globalAlpha=V.alfa;c2.drawImage(t,Math.round(s0),Math.round(y0),t.width,Math.max(1,Math.round(piso-y0)));c2.restore();}
+function ESC_M1tacho(c2,x,y,i,piso){
+  // barrido de M1 (Dirección, 14 dic): el tacho queda a la altura de los saltos; su contorno va en una tinta de fondo (no la de las
+  // figuras) y el cuerpo un paso más claro, así el borde de un héroe que salta delante sigue siendo tinta contra algo claro.
+  const C={tinta:'#5c587a',metal:['#7c7c96','#9898b0','#686884'],fuego:['#ff5a2a','#ffae3a','#fff0a0']};
+  const f=ESC_reducido()?0:((T>>3)+(i|0))%3,s=0.8,R=(a,b,w,h,col)=>{c2.fillStyle=col;c2.fillRect(x+a*s,y+b*s,w*s,h*s);};
+  // la montañita de chatarra que lo sostiene, hasta el piso: relleno claro (≥0,13, detrás de las figuras), tinta en las laderas
+  // y un filo de luz del fuego arriba, donde apoya el tacho (Dirección, 14 dic: que se lea el piso, no un fantasma)
+  // La tinta termina 24 antes del piso y el último tramo se funde en la bruma (sin línea detrás de las piernas).
+  if(piso>y){const hh=piso-y,a0=c2.globalAlpha;for(let k=0;k<hh;k++){const a=Math.round(5+k*1.1),fz=hh-k;if(fz>24){c2.fillStyle=C.tinta;c2.fillRect(x+3-a,y+k,a*2+2,1);}
+      c2.globalAlpha=a0*Math.min(1,fz/24);c2.fillStyle=k<2?'#9a8aa8':'#7c7aa8';c2.fillRect(x+4-a,y+k,a*2,1);}c2.globalAlpha=a0;
+    c2.fillStyle=C.tinta;c2.fillRect(x-2,y-1,12,1);c2.fillStyle='#e8905a';c2.fillRect(x-1,y,10,1);
+    c2.fillStyle='#6a6896';c2.fillRect(x-5,y+3,8,2);c2.fillStyle='#9a98c4';c2.fillRect(x-5,y+3,8,1);}
+  R(-1,-12,10,13,C.tinta);R(0,-11,8,11,C.metal[0]);R(0,-11,2,11,C.metal[1]);R(6,-11,2,11,C.metal[2]);R(0,-8,8,1,C.metal[2]);R(0,-4,8,1,C.metal[2]);R(0,-11,8,1,'#b0b0c6');
+  const sh=[[0,10,7],[1,7,5],[2,4,3],[3,2,1]],off=f===1?1:f===2?-1:0,yb=-23;
+  for(const[k,dy,w]of sh)R(4-Math.floor(w/2)+((k&1)?1:0)+(k>1?off:0),yb+dy-1,w,3,C.fuego[0]);
+  R(2,yb+7,4,3,C.fuego[1]);R(3,yb+4+(f===2?1:0),2,3,C.fuego[1]);R(3,yb+8,2,2,C.fuego[2]);
+}
 const ESC_M1={camion:{x:250,brillo:1,tasador:true}};
 (()=>{
 const P=ESC_px,G=GROUND;
@@ -20,18 +158,32 @@ const C={
   chapa:'#4a4a62',chapaHi:'#8a8ab0',chapaDk:'#48486b',oxido:'#7a3a30',oxidoHi:'#b0604a',oxidoDk:'#743942',
 };
 // cielo de cada hora: la natural es la hora azul (tarde); de noche más oscuro y con más estrellas
+// Franja de las figuras (Dirección de Arte, 15 dic): el cielo va pegado a la pantalla y en Mac se ve de y 62 a 162. Todo eso
+// queda claro (luminancia ≥ 0,18 ya con la oscuridad de la hora) para que la tinta de los héroes dé ≥ 3,3 contra el cielo: los
+// héroes llegan hasta el borde de arriba al saltar desde las plataformas altas. Arriba de 62 (lo que solo se ve con zoom 1)
+// se oscurece en degradé con el color de cada hora. Noche, tarde y amanecer van sin tinte de hora (sinTinte): estos colores ya son los finales.
 const CIELOS={
+  tarde:[[0,'#121630'],[30,'#1c2246'],[46,'#2c3060'],[54,'#7a68aa'],[58,'#9a86c6'],[102,'#a888c0'],[118,'#c890a0']],
+  noche:[[0,'#060a1c'],[40,'#0e1632'],[46,'#22305e'],[50,'#5a78c4'],[56,'#90b2fc'],[104,'#94b6f8'],[118,'#a0bcf4']], // noche: azul frío, sin lila (Dirección, 15 dic)
+  amanecer:[[0,'#1c2048'],[40,'#3a3a6a'],[46,'#6a5a88'],[54,'#a884b0'],[58,'#b890b8'],[84,'#b890b0'],[104,'#e09a8a'],[118,'#f4c0a0']],
+  dia:[[0,'#3a5a96'],[40,'#5a78b0'],[80,'#8aa0c8'],[104,'#c0b8c8'],[118,'#e0c8b8']],
+};
+// sin doble (celular): los cielos de antes, con el tinte de la hora
+const CIELOS0={
   tarde:C.cielo,
   noche:[[0,'#080a1a'],[40,'#10142c'],[80,'#1c1e40'],[104,'#2c2a50'],[118,'#3e3458']],
   amanecer:[[0,'#1c2048'],[40,'#3a3a6a'],[80,'#8a6a90'],[104,'#e09a8a'],[118,'#f4c0a0']],
-  dia:[[0,'#3a5a96'],[40,'#5a78b0'],[80,'#8aa0c8'],[104,'#c0b8c8'],[118,'#e0c8b8']],
+  dia:CIELOS.dia,
 };
 const Y0=-40; // el cielo empieza 40 px por arriba del mundo (cámara alta, jetpack)
 // camión de la banda (fondo): cabina, caja con lona, brillo dorado por debajo y EL TASADOR arriba
 function camionBanda(c2,x,y,k){
-  const ink=C.tinta,col='#3e3654',dk='#2c2640';
-  c2.fillStyle=ink;c2.fillRect(x-1,y-12,54,11);c2.fillStyle=col;c2.fillRect(x,y-11,36,9);c2.fillStyle='#4a5a3a';c2.fillRect(x,y-13,36,3);c2.fillRect(x-1,y-10,2,6); // lona
-  c2.fillStyle=dk;c2.fillRect(x+37,y-16,15,14);c2.fillStyle='#5a6a90';c2.fillRect(x+44,y-14,6,4);
+  // con doble (Arte, 15 dic: el obús rápido del jefe pasa delante en x3180 y la lona daba ~0,10): el mismo camión, un paso más claro,
+  // con la escala de 3 valores ≥ 0,15 detrás de las figuras (lona verde 0,39/0,27/0,21, caja 0,24, cabina 0,19). La tinta no cambia.
+  const ink=C.tinta,D=ESC_M1dbl(),col=D?'#8a80a6':'#3e3654',dk=D?'#7c7298':'#2c2640',lo=D?'#7e9668':'#4a5a3a';
+  c2.fillStyle=ink;c2.fillRect(x-1,y-12,54,11);c2.fillStyle=col;c2.fillRect(x,y-11,36,9);c2.fillStyle=lo;c2.fillRect(x,y-13,36,3);c2.fillRect(x-1,y-10,2,6); // lona
+  if(D){c2.fillStyle='#98b080';c2.fillRect(x,y-13,36,1);c2.fillStyle='#6e8458';c2.fillRect(x-1,y-10,2,6);c2.fillRect(x,y-11,36,1);} // luz arriba, sombra en el faldón y bajo la lona
+  c2.fillStyle=dk;c2.fillRect(x+37,y-16,15,14);c2.fillStyle=D?'#9cacd0':'#5a6a90';c2.fillRect(x+44,y-14,6,4);
   c2.fillStyle=ink;for(const wx of[6,26,46])c2.fillRect(x+wx-2,y-3,5,4);
   if(k.brillo>0.02){c2.globalAlpha=k.brillo;c2.fillStyle='#ffd070';for(let i=2;i<34;i+=5)c2.fillRect(x+i,y-4,2,1);c2.fillStyle='#fff0a0';c2.fillRect(x+16,y-5,3,1);c2.globalAlpha=1;
     c2.save();c2.globalCompositeOperation='lighter';c2.imageSmoothingEnabled=true;c2.globalAlpha=0.35*k.brillo;c2.drawImage(ESC_glow('#ffc060'),x+2,y-16,32,20);c2.restore();}
@@ -41,7 +193,7 @@ function camionBanda(c2,x,y,k){
 let TORRES=null;
 function cables(c2,x0,x1){
   if(!TORRES)TORRES=LEVELS[0].decor.filter(d=>d.k==='pylon').map(d=>d.x+8).sort((a,b)=>a-b);
-  const top=G-92;c2.fillStyle=C.medio;
+  const top=G-92;c2.fillStyle=ESC_M1dbl()?'#6c6ea2':C.medio; // con doble, un paso más claro que C.medio: el dron (sin filo de noche) los cruza y su tinta da 3:1
   for(let i=0;i<TORRES.length-1;i++){const a=TORRES[i],b=TORRES[i+1];if(b<x0||a>x1)continue;
     for(const[dxa,dy]of[[12,9],[-9,17]]){const xa=a+dxa,xb=b+dxa,ya=top+dy,sag=26,xs=Math.max(xa,x0),xe=Math.min(xb,x1);
       // la curva se dibuja por tramos horizontales: nunca queda un píxel suelto
@@ -106,24 +258,27 @@ const def={
   },
   capas:[
     // 1 · cielo (fijo): escalones de 4 px, estrellas, luna fina, nubes finas
-    {id:'cielo',cielo:true,segunAmb:true,ancho:W,y:Y0,alto:G-Y0+4,
+    {id:'cielo',cielo:true,segunAmb:true,sinTinte:()=>ESC_M1dbl()?['noche','tarde','amanecer']:null,ancho:W,y:Y0,alto:G-Y0+4,
       luces:[{x:205,y:58-Y0,r:22,col:'#aab4ff',fuerza:0.28,tipo:'ventana'}],
       dibujar(g,w,h,R,c,a){
-        const hz=a&&CIELOS[a.hora]?a.hora:'tarde',st=CIELOS[hz].map(([y,col])=>[y-Y0,col]);
+        const dd=ESC_M1dbl(),CS=dd?CIELOS:CIELOS0,hz=a&&CS[a.hora]?a.hora:'tarde',st=CS[hz].map(([y,col])=>[y-Y0,col]);
         st.unshift([0,st[0][1]]);P.escalones(g,w,h,st,4);
         const n=hz==='noche'?90:hz==='tarde'?44:hz==='amanecer'?14:0;
-        for(let i=0;i<n;i++){g.fillStyle=hsh(i*9)<0.3?'#c8c8f0':'#6a6aa0';g.fillRect(Math.floor(hsh(i*3.1)*w),Math.floor(hsh(i*7.3)*(hz==='noche'?90:70))-Y0,1,1);}
+        for(let i=0;i<n;i++){const sy=Math.floor(hsh(i*7.3)*(hz==='noche'?90:70));g.fillStyle=hsh(i*9)<0.3||(dd&&sy>=56)?'#c8c8f0':'#6a6aa0';g.fillRect(Math.floor(hsh(i*3.1)*w),Math.floor(hsh(i*7.3)*(hz==='noche'?90:70))-Y0,1,1);}
         if(hz!=='dia'){const mx=205,my=58-Y0;P.disc(g,mx,my,6,'#e8e4f4');P.disc(g,mx+3,my-2,5,cieloEn(st,my-2));}
         // nubes finas en escalones
         g.globalAlpha=hz==='dia'?0.25:0.35;
-        for(let i=0;i<6;i++){const y=30+i*11+Math.floor(hsh(i)*6)-Y0,x=Math.floor(hsh(i*4)*260)-20,col=hz==='dia'?'#d8dcef':'#8a7aa8';
+        for(let i=0;i<6;i++){const y=30+i*11+Math.floor(hsh(i)*6)-Y0,x=Math.floor(hsh(i*4)*260)-20,col=hz==='dia'?'#d8dcef':!dd?'#8a7aa8':hz==='noche'?'#b4c8f0':'#c4c0ec'; // nubes claras: en la franja de las figuras no bajan el cielo
           P.R(g,x,y,40+Math.floor(hsh(i*2)*50),1,col);P.R(g,x+8,y+1,20+Math.floor(hsh(i*6)*30),1,col);}
         g.globalAlpha=1;}},
     // 2 · lejos: montañas frías y una franja de niebla
-    {id:'lejos',par:0.08,ancho:640,y:60,alto:G-60,pie:'auto',nieblaPie:0,dibujar(g,w,h){
-      P.cresta(g,w,62,22,40,C.lejos,0.8);
+    // de noche va sin tinte y con sus propios valores (Dirección de Arte, 15 dic): con el tinte de noche quedaba en 0,09 y el
+    // dron, sin su filo, no daba 3:1 contra la cresta; así queda un paso más oscuro que el cielo nuevo y con la tinta da > 3
+    {id:'lejos',par:0.08,ancho:640,y:60,alto:G-60,pie:'auto',nieblaPie:0,segunAmb:true,sinTinte:()=>ESC_M1dbl()?['noche']:null,dibujar(g,w,h,R,c,a){
+      const d=ESC_M1dbl(),n=d&&a&&a.hora==='noche'; // con doble, las crestas de noche un paso más claras (cámara real, 15 dic: la tinta daba 2,5)
+      P.cresta(g,w,62,22,40,n?(d?'#889ce0':'#6c80c4'):C.lejos,0.8);
       P.banda(g,w,40,70,C.niebla,0,0.3);
-      P.cresta(g,w,72,16,170,C.lejos2,1.2);}},
+      P.cresta(g,w,72,16,170,n?(d?'#7c8ed2':'#6474b8'):C.lejos2,1.2);}},
     // 3 · lejos 2: ciudad de chatarra con 5 % de ventanas y niebla encima
     {id:'lejos 2',par:0.18,apagado:0.2,ancho:720,y:90,alto:G-90,pie:'auto',nieblaPie:0,dibujar(g,w,h,R){
       P.siluetas(g,w,R,46,8,26,C.ciudad,0.05,C.ciudadVen,[10,22]);
@@ -140,9 +295,10 @@ const def={
     // 5 · medio cercano: montañas de chatarra (autos apilados, cubiertas) con brillos
     {id:'chatarra',par:0.7,ancho:760,y:G-40,alto:40,pie:'auto',nieblaPie:0,niebla:0,
       // el camión de la banda arriba de la loma, con la lona y el brillo dorado del diente (Historia)
-      vivo(c2,ox,oy,c){const k=ESC_M1.camion,x=k?k.x+ox:-999;if(k&&x>-80&&x<VW+20)camionBanda(c2,Math.round(x),Math.round(oy+14),k);}, // uno solo, no se repite con la capa
-      dibujar(g,w,h,R){
-      const b=h;let cx=30;
+      vivo(c2,ox,oy,c){const k=ESC_M1.camion,x=k?k.x+ox:-999;if(k&&x>-80&&x<VW+20)camionBanda(c2,Math.round(x),Math.round(oy+14),k); // uno solo, no se repite con la capa
+      },
+      dibujar(g,w,h,R,c){
+      const b=h;let cx=30;const cimas=[];
       while(cx<w+40){const mw=50+R()*60,mh=12+R()*16;
         for(let x=Math.round(cx-mw/2);x<cx+mw/2;x++){const t=1-Math.abs(x-cx)/(mw/2),hh=Math.round(mh*Math.sqrt(t)+hsh(x*2.1)*3),X=((x%w)+w)%w;
           P.R(g,X,b-hh,1,hh,C.chatarra);if(hsh(x*4.4)<0.12)P.R(g,X,b-hh,1,1,C.chatarraHi);}
@@ -150,10 +306,14 @@ const def={
           P.R(g,X,y,10,4,C.chatarra);P.R(g,X+2,y-2,6,2,C.chatarra);P.R(g,X,y,10,1,C.chatarraHi);}
         // una cubierta parada de vez en cuando
         if(R()<0.5){const x=Math.round(cx+mw*0.35)%w;P.disc(g,x,b-4,4,C.chatarra);P.R(g,x-1,b-5,2,2,C.chatarraHi);}
-        cx+=mw*0.8+30+R()*70;}}},
+        if(mh>=18)cimas.push([((Math.round(cx)%w)+w)%w,b-Math.round(mh)]);
+        cx+=mw*0.8+30+R()*70;}
+      // tachos con fuego: en las cimas altas (≥18), uno cada ≥150 de capa; con su luz de fuego
+      ESC_M1.capaTachos=c;c.tachos=[];for(const q of cimas.sort((a,b)=>a[0]-b[0]))if(q[0]>6&&q[0]<w-14&&!c.tachos.some(t=>Math.abs(t[0]-q[0])<150))c.tachos.push(q);
+      c.luces=c.tachos.map(([x,y])=>({x:x+4,y:y-14,r:30,col:'#ff8240',fuerza:0.5,tipo:'fuego'}));}},
     // 6 · bruma al pie (guía §3, regla 2): detrás de la acción el fondo no baja de luminancia 0,13.
     // Va encima de las capas medias y debajo de la capa de juego; plataformas, cajas y torres siguen oscuras.
-    {id:'bruma',par:0.7,parY:1,ancho:W,y:88,alto:G-88+2,pie:'auto',niebla:0,nieblaPie:0,segunAmb:true,dibujar(g,w,h,R,c,a){/* bruma al pie en MESETA (guía §9): 0 en y 88, llena en y 110 y pareja hasta el piso; 0,13–0,16 en la franja de los personajes */const A=a&&a.hora==='noche'?BRUMA_PIE.noche*(a.clima==='lluvia'||a.clima==='tormenta'?BRUMA_PIE.lluvia:1):(a&&BRUMA_PIE[a.hora]!=null?BRUMA_PIE[a.hora]:BRUMA_PIE.otra);g.fillStyle=(a&&a.hora==='noche'?'#9aa4cc':C.bruma);for(let y=0;y<h;y++){const u=Math.min(1,y/22),sm=u*u*(3-2*u);g.globalAlpha=A*sm;g.fillRect(0,y,w,1);}g.globalAlpha=1;}},
+    {id:'bruma',vivo:ESC_M1tachosVivo,par:0.7,parY:1,ancho:W,y:88,alto:G-88+2,pie:'auto',niebla:0,nieblaPie:0,segunAmb:true,dibujar(g,w,h,R,c,a){/* bruma al pie en MESETA (guía §9): 0 en y 88, llena en y 110 y pareja hasta el piso; 0,13–0,16 en la franja de los personajes */const A=a&&a.hora==='noche'?BRUMA_PIE.noche*(a.clima==='lluvia'||a.clima==='tormenta'?BRUMA_PIE.lluvia:1):(a&&BRUMA_PIE[a.hora]!=null?BRUMA_PIE[a.hora]:BRUMA_PIE.otra);g.fillStyle=(a&&a.hora==='noche'?'#9aa4cc':C.bruma);for(let y=0;y<h;y++){const u=Math.min(1,y/22),sm=u*u*(3-2*u);g.globalAlpha=A*sm;g.fillRect(0,y,w,1);}g.globalAlpha=1;}},
   ],
   // primer plano casi negro, solo en los bordes; pegado al borde de abajo de la pantalla
   frente:{par:1.4,parY:1.15,alfa:1,ancho:900,piezas:[
@@ -199,7 +359,9 @@ const def={
     const cw=(typeof pfW==='function'?pfW('COMPRO ORO'):44)+16;
     let n=0;for(const x0 of[330,1000,1930,2900]){if(n>=2)break;let x=x0;while(x<x0+500&&!libre(x,cw))x+=2;if(x<x0+500&&!out.some(o=>o.k==='chapa'&&Math.abs(o.x-x)<400)){out.push({x,k:'chapa',w:cw});n++;}}
     const ocupa2=x=>ocupado(x)||out.some(o=>o.k==='chapa'&&x>o.x-14&&x<o.x+o.w+6)||x<100;
-    for(let x=140;x<lv.end-120;x+=250){let k=0;while(k<8&&ocupa2(x+k*14))k++;if(k<8)out.push({x:x+k*14,k:'tacho'});}
+    // Tachos con fuego: ya no van en la franja de juego (regla de Dirección, 14 dic). Están en la capa de chatarra (ESC_M1tacho).
+    // Antes: cada ~250 desde x 140 (140, 454, 682, 946, 1140, 1460, 1640, 1988, 2182, 2404, 2654, 2974, 3210).
+    void ocupa2;
     return out;
   },
   luces(lv,d){return ESC_extras(d).filter(o=>o.k==='tacho').map(o=>({x:o.x+4,y:G-16,r:60,col:'#ff8240',fuerza:0.6,tipo:'fuego'}));},
@@ -284,7 +446,8 @@ const def={
       spr('auto',50,18,(s)=>{P.R(s,0,9,50,8,C.tinta);P.R(s,1,10,48,6,'#4e4868');P.R(s,1,10,48,1,'#7a7498');P.R(s,12,3,26,7,C.tinta);P.R(s,13,4,24,6,'#4d4669');
         P.R(s,15,5,8,3,'#5a6a90');P.R(s,26,5,9,3,'#46547a');P.R(s,40,11,8,2,'#6a4a3a');P.disc(s,10,16,2,C.tinta);P.disc(s,40,16,2,C.tinta);},0,-17);return true;
     case 'pylon':ESC_sombraContacto(d,x+8,20,g,0.5);
-      spr('torre',30,100,(s)=>{P.torre(s,14,100,92,C.juego);},-6,-100);return true;
+      // con doble, la torre va un paso más clara: con la cámara real el jefe pelea delante (x 3100, a 60 de alto) y su tinta daba 2,08 contra #49476e
+      {const dd=ESC_M1dbl();spr(dd?'torreD':'torre',30,100,(s)=>{P.torre(s,14,100,92,dd?'#6e6c9a':C.juego);},-6,-100);}return true;
     case 'sign':ESC_sombraContacto(d,x+6,4,g,0.5);
       spr('cartel',14,26,(s)=>{P.R(s,5,8,3,18,C.tinta);P.R(s,6,8,1,18,'#5b4452');P.R(s,0,0,14,10,C.tinta);P.R(s,1,1,12,8,'#8a4a34');P.R(s,1,1,12,1,'#c87a4a');
         for(let i=0;i<4;i++)P.R(s,2+i*3,3,1,5,'#76392f');},-1,-26);return true;

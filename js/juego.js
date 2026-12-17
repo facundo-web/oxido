@@ -362,7 +362,7 @@ function GN_mundo(oyv,cy){
   // ?doble=1 (doble.js): el lienzo chico va a D=2 puntos por unidad y se agranda N/D
   // con N impar el lienzo al doble se agranda N/2 (3,5 en 1440 sin retina): cada bloque de 2×2 del arte de hoy cae en N px
   // enteros, como sin doble; solo el detalle al doble queda en 3 y 4 px alternados. Misma escala que sin ?doble=1 (Dirección de Arte)
-  const D=typeof DOBLE!=='undefined'&&DOBLE&&!GN.suave?2:1;
+  const D=typeof DBL_on==='function'&&DBL_on()&&!GN.suave?2:1;
   const E=GN.suave?K:N,lw=Math.ceil(wpx/E)+2,lh=Math.ceil(hpx/E)+2;
   // el lienzo chico solo crece: cambiarle el tamaño lo borra y realoca su textura (tirones al cambiar el zoom en las arenas)
   if(GN.c.width<lw*D||GN.c.height<lh*D){GN.c.width=Math.max(GN.c.width,lw*D);GN.c.height=Math.max(GN.c.height,lh*D);}

@@ -21,6 +21,7 @@ function fire(){
   if(p.aim==='up'){sx=cx+p.face*2;sy=p.y-4+bd;dx=0;dy=-1;}
   else if(p.aim==='down'){sx=cx+p.face;sy=p.y+20;dx=0;dy=1;}
   else{sx=cx+p.face*11;sy=p.crouch?p.y+13:p.y+9+bd;dx=p.face;dy=0;}
+  if(typeof BOCA_rige==='function'&&BOCA_rige()){const b=BOCA_salida(p,w);sx=b.x;sy=b.y;} // la bala nace en la punta del caño que se ve (boca-arma.js, Mecánicas); por ahora solo en M1 v3
   const ang=Math.atan2(dy,dx);
   const bx=dy===0?cx+p.face*3:sx; // a quemarropa también pega
   // agachado: tiro bajo, con un poco más de alto para pegarle a lo que anda pegado al piso (combate.js)

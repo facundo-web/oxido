@@ -103,15 +103,20 @@ function HI_tuercaDibujar(){
   if(typeof levelIdx==='undefined'||levelIdx!==0||typeof TU_libre!=='function'||TU_libre())return;
   if(typeof IN!=='undefined'&&IN.activa)return; // en la intro no va (caía justo en el hueco de la barricada y parecía que tapaba el paso); su lugar se busca en la misión
   if(HI.tuercaX===null)HI.tuercaX=HI_buscarLugar()??-1;if(HI.tuercaX<0)return;
-  const cv=HI_conLuz(HI_tuercaLienzo()),x=Math.round(HI.tuercaX),y=GROUND-cv.height+1;
-  if(x>camX+VW+10||x+cv.width<camX-10)return;
-  if(typeof LUZ_sombra==='function')LUZ_sombra(x+cv.width/2,GROUND,cv.width-6,0);
-  ctx.drawImage(cv,x,y);
+  // M1 al doble: TUERCA v3 (V3_tuerca, m1-v3-figuras.js), un _x2 de 80 × 42 a la mitad en (x, GROUND − 20), foquito en [6, 1]
+  const v3=typeof V3_tuerca==='function'?V3_tuerca():null;
+  const cv=v3||HI_conLuz(HI_tuercaLienzo()),cw=v3?40:cv.width,ch=v3?21:cv.height,x=Math.round(HI.tuercaX),y=GROUND-ch+1,foco=v3?[6,1]:HI_FOCO;
+  if(x>camX+VW+10||x+cw<camX-10)return;
+  if(typeof LUZ_sombra==='function')LUZ_sombra(x+cw/2,GROUND,cw-6,0);
+  if(v3)ctx.drawImage(cv,x,y,cw,ch);else ctx.drawImage(cv,x,y);
   // ¿BIP?: si ya juntaste algún engranaje dorado, al pasar cerca el foquito parpadea dos veces
   const cerca=typeof players!=='undefined'&&players.some(p=>!p.dead&&Math.abs((p.ride?p.ride.x:p.x)-(x+20))<56);
   if(cerca&&!HI.cerca&&typeof ENG_total==='function'&&ENG_total()>0)HI.guino=T;HI.cerca=cerca;
-  const d=T-HI.guino;if(HI_FOCO&&d>=0&&d<30&&(d<6||(d>=14&&d<20))){ctx.fillStyle='#6ff0ff';ctx.fillRect(x+HI_FOCO[0],y+HI_FOCO[1],1,1);
-    if(typeof LUZ_halo==='function')LUZ_halo(x+HI_FOCO[0]+0.5,y+HI_FOCO[1]+0.5,4,'#6ff0ff',0.35);}
+  // el guiño: hoy dos parpadeos rápidos; en M1 v3 (Dirección), dos parpadeos lentos, y con MOVIMIENTO REDUCIDO prendido fijo en celeste
+  const d=T-HI.guino,red=typeof MOV_reducido==='function'&&MOV_reducido();
+  const prendido=v3?(red?d>=0&&d<60:d>=0&&d<60&&(d<18||(d>=34&&d<52))):d>=0&&d<30&&(d<6||(d>=14&&d<20));
+  if(foco&&prendido){const fx=v3?x+foco[0]-0.5:x+foco[0],fy=v3?y+foco[1]-0.5:y+foco[1];ctx.fillStyle='#6ff0ff';ctx.fillRect(fx,fy,1,1);
+    if(typeof LUZ_halo==='function')LUZ_halo(fx+0.5,fy+0.5,4,'#6ff0ff',0.35);}
 }
 
 // ---------- CHATARRA encadenado con "SE VENDE" (M1) ----------
@@ -126,7 +131,12 @@ function HI_cartel(){ // etiqueta de cartón con hilo: "SE VENDE" y el signo $ c
   const g=base.getContext('2d');if(t)g.drawImage(t,4,6);
   HI_cartelCv=base;return base;
 }
-const HI_eslabon=(x,y,i,ink)=>{x=Math.round(x);y=Math.round(y);const w=i%2?1:2,h=i%2?2:1; // eslabones alternados de 2 px
+// M1 al doble (doble.js): el cartel v3 de Personajes (arte-v3-cartel.js), un lienzo _x2. Se ubica con el tamaño de mundo
+// (HI_cw/HI_ch), no con width/height, que en un _x2 miden el doble.
+const HI_cv=()=>typeof V3_cartelSeVende==='function'&&typeof DBL_on==='function'&&DBL_on()&&levelIdx===0?V3_cartelSeVende(HI_texto(),typeof pfLienzo==='function'?pfLienzo:null):HI_cartel();
+const HI_cw=cv=>cv.mw||(cv._x2?cv.width/2:cv.width),HI_ch=cv=>cv._x2?cv.height/2:cv.height;
+const HI_eslabon=(x,y,i,ink)=>{if(typeof V3_eslabon==='function'&&V3_eslabon(x,y,i,ink))return; // M1 al doble: la pieza v3 (m1-v3-figuras.js)
+  x=Math.round(x);y=Math.round(y);const w=i%2?1:2,h=i%2?2:1; // eslabones alternados de 2 px
   if(ink){ctx.fillStyle=HI_TINTA;ctx.fillRect(x-1,y-1,w+2,h+2);}else{ctx.fillStyle=i%2?'#6a6e7a':'#9aa0aa';ctx.fillRect(x,y,w,h);}};
 function HI_cadenaPuntos(x0,y0,x1,y1,comba){const n=Math.max(2,Math.round(Math.hypot(x1-x0,y1-y0)/2)),pts=[];
   for(let i=0;i<=n;i++){const t=i/n;pts.push([x0+(x1-x0)*t,y0+(y1-y0)*t+Math.sin(Math.PI*t)*comba]);}return pts;}
@@ -139,23 +149,23 @@ function HI_cadenaDibujar(){
   const m=HI_cadenaMech();if(!m)return;
   if(HI.cadena!==m){HI.cadena=m;m.HI_poste=Math.round(m.x)-36;m.HI_suelto=!!m.ride;}
   const px=m.HI_poste;if(px>camX+VW+30||px<camX-80)return;
-  // poste de madera con capuchón
-  ctx.fillStyle=HI_TINTA;ctx.fillRect(px-1,GROUND-25,6,26);ctx.fillStyle='#4a2e2a';ctx.fillRect(px,GROUND-24,4,24);
+  // poste de madera con capuchón (M1 al doble: la pieza v3, m1-v3-figuras.js)
+  if(!(typeof V3_poste==='function'&&V3_poste(px))){ctx.fillStyle=HI_TINTA;ctx.fillRect(px-1,GROUND-25,6,26);ctx.fillStyle='#4a2e2a';ctx.fillRect(px,GROUND-24,4,24);
   ctx.fillStyle='#7a4a3a';ctx.fillRect(px,GROUND-24,1,24);ctx.fillStyle='#2e1a22';ctx.fillRect(px+3,GROUND-24,1,24);
-  ctx.fillStyle=HI_TINTA;ctx.fillRect(px-2,GROUND-27,8,4);ctx.fillStyle='#5a5e6a';ctx.fillRect(px-1,GROUND-26,6,2);
+  ctx.fillStyle=HI_TINTA;ctx.fillRect(px-2,GROUND-27,8,4);ctx.fillStyle='#5a5e6a';ctx.fillRect(px-1,GROUND-26,6,2);}
   if(typeof LUZ_sombra==='function')LUZ_sombra(px+2,GROUND,10,0);
   const ax=px+5,ay=GROUND-21;
   if(!m.HI_suelto&&(m.ride||m.dying>0||m.armor<=0)){m.HI_suelto=true; // al subirse (o si lo rompen), la cadena se cae
     const pts=HI_cadenaPuntos(ax,ay,m.x+4,m.y+13,3);
     for(let i=2;i<pts.length;i+=3)HI.caidas.push({x:pts[i][0],y:pts[i][1],vx:(Math.random()-0.5)*0.6,vy:-0.6-Math.random(),i,t:0,k:'e'});
-    HI.caidas.push({x:px+1-Math.floor(HI_cartel().width/2),y:GROUND-24,vx:-0.3,vy:-0.8,t:0,k:'c'});}
+    HI.caidas.push({x:px+1-Math.floor(HI_cw(HI_cv())/2),y:GROUND-24,vx:-0.3,vy:-0.8,t:0,k:'c'});}
   if(!m.HI_suelto){
     const pts=HI_cadenaPuntos(ax,ay,m.x+4,m.y+13,3);
     for(const ink of[true,false])pts.forEach(([x,y],i)=>HI_eslabon(x,y,i,ink));
     // la etiqueta cuelga de un clavo del poste, adelante; con viento se mueve 1 px (sin girar)
-    const cv=HI_cartel(),sw=HI_red()?0:Math.round(Math.sin(T/45)*0.8);
+    const cv=HI_cv(),sw=HI_red()?0:Math.round(Math.sin(T/45)*0.8);
     ctx.fillStyle='#9aa0aa';ctx.fillRect(px+1,GROUND-23,1,1);
-    ctx.drawImage(cv,px+1-Math.floor(cv.width/2)+sw,GROUND-24);
+    ctx.drawImage(cv,px+1-Math.floor(HI_cw(cv)/2)+sw,GROUND-24);
   }else{ // suelto: quedan 3 eslabones colgando del poste
     for(const ink of[true,false])for(let i=0;i<3;i++)HI_eslabon(ax+(i%2),ay+i*2,i,ink);}
 }
@@ -164,15 +174,19 @@ function HI_caidasDibujar(){
     if(c.y<GROUND-2){c.vy+=0.18;c.x+=c.vx;c.y=Math.min(GROUND-2,c.y+c.vy);}else{c.vx=0;c.vy=0;}
     const fin=c.t>200,parp=c.t>170&&(c.t>>2)%2;if(fin||parp)continue;
     if(c.k==='e')for(const ink of[true,false])HI_eslabon(c.x,c.y,c.i,ink);
-    else{const cv=HI_cartel();ctx.drawImage(cv,Math.round(c.x),Math.min(Math.round(c.y),GROUND-cv.height+1));}}
+    else{const cv=HI_cv();ctx.drawImage(cv,Math.round(c.x),Math.min(Math.round(c.y),GROUND-HI_ch(cv)+1));}}
   HI.caidas=HI.caidas.filter(c=>c.t<=200);
 }
 
 // ---------- ganchos: detrás de las plataformas y de los personajes, encima del piso y la decoración ----------
 ON_START.push(()=>{HI.tuercaX=null;HI.cerca=false;HI.guino=-999;HI.cadena=null;HI.caidas=[];});
 if(typeof drawPlatforms==='function'){const HI_plat0=drawPlatforms;drawPlatforms=function(){
-  try{if(typeof state==='undefined'||state==='play'){HI_tuercaDibujar();HI_cadenaDibujar();HI_caidasDibujar();}}catch(e){}
-  return HI_plat0.apply(this,arguments);};}
+  // M1 al doble (Dirección): TUERCA v3 va DELANTE de las plataformas (las cruces del andamio le cortaban la cara); sigue detrás de los personajes
+  const juega=typeof state==='undefined'||state==='play',adelante=typeof V3_tuerca==='function'&&!!V3_tuerca();
+  try{if(juega){if(!adelante)HI_tuercaDibujar();HI_cadenaDibujar();HI_caidasDibujar();}}catch(e){}
+  const r=HI_plat0.apply(this,arguments);
+  try{if(juega&&adelante)HI_tuercaDibujar();}catch(e){}
+  return r;};}
 
 // ---------- M1 · DON BULÓN chico y sentado (sin su diente vuelve a su tamaño; guion codigo-m1.md, punto J) ----------
 // HI_bulonChico(x, yPiso, {pose, cara}): x = centro, yPiso = el piso. Más o menos del tamaño de CHATARRA, sentado en un

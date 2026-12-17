@@ -33,7 +33,7 @@ const P_COL=['#ffe08a','#7ad8ff']; // color de cada jugador (cartelito sobre la 
 function respawnPlayer(p){
   const i=players.indexOf(p);let x=camX+xLibre(40);
   if(twoP()){const o=players.find(q=>q!==p&&!q.dead);if(o)x=clamp((o.ride?o.ride.x+8:o.x)+(o.face>0?-14:14),camX+10,camX+VW-30);}
-  P=mkPlayer(x,-24);P.mhp=p.mhp;players[i]=P;giveStart();
+  P=mkPlayer(x,-24);P.cae=1;P.mhp=p.mhp;players[i]=P;giveStart();
   setBanner(twoP()?'¡VUELVE EL JUGADOR '+(p.slot+1)+'!':'¡DE NUEVO AL FRENTE!',70);
 }
 // ================== update ==================
@@ -108,7 +108,7 @@ function drawPlayer(){
       if(p.aim==='up'){pose.ux=p.lean;pose.uy+=Math.min(1,Math.round((p.rec||0)*0.4));}
       drawRig(set,pose,f,p.x-3,p.y);gx=pose.ux;gy=pose.uy;
     }
-    ctx.save();ctx.translate(q(p.x+4+p.face*2+gx),q(sy+9.5+gy+(p.crouch?0:set.dy||0)));if(p.face<0)ctx.scale(-1,1);
+    ctx.save();{const pv=typeof BOCA_rige==='function'&&BOCA_rige()?BOCA_pivote(p,gx,gy):{x:p.x+4+p.face*2+gx,y:sy+9.5+gy+(p.crouch?0:set.dy||0)};ctx.translate(q(pv.x),q(pv.y));} /* el eje del arma: boca-arma.js (Mecánicas) */if(p.face<0)ctx.scale(-1,1);
     ctx.rotate(p.aim==='up'?-Math.PI/2:p.aim==='down'?Math.PI/2:0);
     ctx.translate(-q(p.rec||0),0);
     if(!p.sinArma)drawGunShape(p.weapon,p.fireCd<4);ctx.restore(); // sinArma: el gesto del collar de OLIVER (oliver.js), para que el arma no tape el brazo

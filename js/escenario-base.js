@@ -104,7 +104,7 @@ function ESC_normalizar(def){
     const cielo=!!c.cielo,par=c.par??(cielo?0:0.5),y=c.y??0;
     d.capas.push({i,id:c.id||'capa'+i,cielo,par,parY:c.parY??par,ancho:c.ancho||W,y,alto:c.alto||Math.max(1,GROUND-y),
       dibujar:c.dibujar,vivo:c.vivo||null,niebla:c.niebla,nieblaPie:c.nieblaPie,pie:c.pie||null,alfa:c.alfa??1,
-      luces:c.luces||null,lucesEncima:!!c.lucesEncima,segunAmb:!!c.segunAmb,protegida:c.protegida??(c.id==='bruma'),media:c.media??(!cielo&&par>=0.3&&par<1),apagado:c.apagado,paso:c.paso||d.paso,base:null,fin:null,sucio:true,ambBase:''});
+      luces:c.luces||null,lucesEncima:!!c.lucesEncima,segunAmb:!!c.segunAmb,sinTinte:c.sinTinte||null,protegida:c.protegida??(c.id==='bruma'),media:c.media??(!cielo&&par>=0.3&&par<1),apagado:c.apagado,paso:c.paso||d.paso,base:null,fin:null,sucio:true,ambBase:''});
   });
   // última capa lejana: después de ella va el clima (nubes, niebla). Se marca con clima:true o es la última con par < 0,25
   d.ultLejos=d.capas.find((c,i)=>(def.capas[i]||{}).clima)||d.capas.filter(c=>c.par<0.25).pop()||d.capas[0]||null;
@@ -170,9 +170,14 @@ function ESC_ambTick(d){
 
 // ---------- horneado ----------
 function ESC_hornearBase(d,c,a){
-  const cv2=ESC_lienzo(c.ancho*d.pix,c.alto*d.pix),g=cv2.getContext('2d');g.scale(d.pix,d.pix);
+  const px=c.pix||d.pix,cv2=ESC_lienzo(c.ancho*px,c.alto*px),g=cv2.getContext('2d');g.scale(px,px);
   const R=mulberry32(d.semilla*97+c.i*13+1);
   try{c.dibujar&&c.dibujar(g,c.ancho,c.alto,R,c,a);}catch(e){console.warn('escenario: capa',c.id,e);}
+  // relación M1 (v3): contraste interno de la capa a c.contraste (0..1) hacia su color medio
+  if((c.contraste!=null&&c.contraste<1)||(c.valor!=null&&c.valor!==1)){const im=g.getImageData(0,0,cv2.width,cv2.height),p=im.data;let n=0,m=[0,0,0];
+    for(let i=0;i<p.length;i+=4)if(p[i+3]>200){m[0]+=p[i];m[1]+=p[i+1];m[2]+=p[i+2];n++;}
+    if(n){m=m.map(v=>v/n);const k=c.contraste??1,vk=c.valor??1,W0=cv2.width,H0=cv2.height,y1=c.valorHasta!=null?(c.valorHasta-c.y)*px:H0,y0=y1-(c.valorFundido||0)*px;
+      for(let i=0;i<p.length;i+=4)if(p[i+3]>0){const yy=Math.floor(i/4/W0),t=yy<=y0?1:yy>=y1?0:1-(yy-y0)/Math.max(1,y1-y0),vp=c.valorPie??1,v=vp+(vk-vp)*t;for(let j=0;j<3;j++)p[i+j]=Math.round((m[j]+(p[i+j]-m[j])*k)*v);}g.putImageData(im,0,0);}}
   c.base=cv2;c.ambBase=c.segunAmb&&a?a.hora+'|'+a.clima:'';
 }
 // niebla + tinte encima del dibujo, sin tocar lo transparente
@@ -196,7 +201,10 @@ function ESC_hornearFin(d,c,a){
     if(pie>0.003){g.globalAlpha=1;const gr=g.createLinearGradient(0,f.height*0.45,0,f.height);
       gr.addColorStop(0,ESC_rgba(col,0));gr.addColorStop(1,ESC_rgba(col,pie));g.fillStyle=gr;g.fillRect(0,0,f.width,f.height);}
   }
-  if(a.tintes.length&&!c.protegida){const k=c.cielo?1:0.45+0.55*prof;
+  // sinTinte (lista de horas): esa capa no recibe el tinte de la hora; ya trae el color final pintado (M1: el cielo de la franja
+  // de las figuras, que con el tinte de noche no llegaba a 3:1 contra la tinta; Dirección de Arte, 15 dic)
+  const sinL=typeof c.sinTinte==='function'?c.sinTinte():c.sinTinte,sinT=!!sinL&&sinL.includes(a.hora); // también puede ser una función (M1: solo con doble)
+  if(a.tintes.length&&!c.protegida&&!sinT){const k=c.cielo?1:0.45+0.55*prof;
     for(const[m,col,al]of a.tintes){g.globalCompositeOperation=m;g.globalAlpha=Math.min(1,al*k);g.fillStyle=col;g.fillRect(0,0,f.width,f.height);}
     g.globalCompositeOperation='destination-in';g.globalAlpha=1;g.drawImage(b,0,0);}
   g.globalCompositeOperation='source-over';g.globalAlpha=1;
